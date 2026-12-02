@@ -66,7 +66,7 @@ O pacote é o `applicationId` com sufixo `.debug`. Ele não substitui a instala�
 
 ## Faixa internal da Play
 
-O workflow `Release internal` (`.github/workflows/release-internal.yml`) dispara em tags `v*` e em `workflow_dispatch`. Ele gera o AAB assinado (`bundleRelease`) e envia para a faixa `internal`, com as notas do commit em `pt-BR` e o `mapping.txt` do R8.
+O workflow `Release internal` (`.github/workflows/release-internal.yml`) dispara em tags `v*` e em `workflow_dispatch`. Ele gera o AAB assinado (`bundleRelease`) e publica o artefato **`app-release-aab`** (`app-release.aab`, retenção de 7 dias). Se `PLAY_SERVICE_ACCOUNT_JSON` existir, o mesmo AAB segue para a faixa `internal`, com as notas do commit em `pt-BR` e o `mapping.txt` do R8. Se o secret não existir, o passo da Play é pulado com um aviso e o workflow continua verde.
 
 Antes da API aceitar um upload, faça **uma vez** o envio manual:
 
@@ -75,8 +75,8 @@ Antes da API aceitar um upload, faça **uma vez** o envio manual:
 3. Ative a [Google Play Android Developer API](https://console.cloud.google.com/apis/library/androidpublisher.googleapis.com).
 4. Crie uma conta de serviço no Google Cloud, sem papel amplo no projeto. Na Play Console, em Usuários e permissões, convide o e-mail da conta com acesso para publicar na faixa de teste internal.
 5. Baixe a chave JSON e grave em `PLAY_SERVICE_ACCOUNT_JSON`.
-6. Gere um AAB local com os segredos de assinatura exportados no ambiente e rode `./gradlew bundleRelease`. O arquivo sai em `androidApp/build/outputs/bundle/release/app-release.aab`.
-7. Envie esse AAB à mão em Teste interno. A primeira versão de um app novo a API recusa; as seguintes podem ir pelo workflow.
+6. Rode o workflow `Release internal` em Actions (Run workflow). Baixe o artefato `app-release-aab` e descompacte `app-release.aab`.
+7. Envie esse AAB à mão em Teste interno. A primeira versão de um app novo a API recusa; as seguintes podem ir pelo workflow, depois que `PLAY_SERVICE_ACCOUNT_JSON` estiver no repositório.
 8. Publique de novo com uma tag `v0.1.0` ou com Run workflow em Actions.
 
 ## minSdk e R8
