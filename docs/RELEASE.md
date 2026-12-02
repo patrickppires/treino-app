@@ -1,12 +1,12 @@
-# Publicar e testar o Treino
+# Publicar e testar o Malhou
 
-O `applicationId` ainda **não está decidido**. Ele vive numa linha só, em `gradle/libs.versions.toml`:
+O `applicationId` é `br.com.malhou`. Ele vive numa linha só, em `gradle/libs.versions.toml`:
 
 ```toml
-app-application-id = "app.treino"
+app-application-id = "br.com.malhou"
 ```
 
-Troque essa linha **antes** do primeiro envio à Play Console. O pacote publicado não pode ser renomeado depois. O build debug acrescenta `.debug` (`app.treino.debug` hoje) e instala ao lado da versão da loja.
+Esse identificador é permanente. Depois do primeiro envio à Play Console o pacote não pode ser renomeado. O build debug acrescenta `.debug` (`br.com.malhou.debug`) e instala ao lado da versão da loja. O nome na tela é `Malhou`, só em `strings.xml`.
 
 Nenhum segredo entra no repositório. O Gradle e o GitHub Actions leem só variáveis de ambiente e GitHub Secrets.
 
@@ -70,8 +70,8 @@ O workflow `Release internal` (`.github/workflows/release-internal.yml`) dispara
 
 Antes da API aceitar um upload, faça **uma vez** o envio manual:
 
-1. Confirme o `applicationId` definitivo em `gradle/libs.versions.toml`.
-2. Crie o app na Play Console com esse pacote.
+1. O `applicationId` definitivo já é `br.com.malhou` em `gradle/libs.versions.toml`. Não altere.
+2. Crie o app na Play Console com o pacote `br.com.malhou`.
 3. Ative a [Google Play Android Developer API](https://console.cloud.google.com/apis/library/androidpublisher.googleapis.com).
 4. Crie uma conta de serviço no Google Cloud, sem papel amplo no projeto. Na Play Console, em Usuários e permissões, convide o e-mail da conta com acesso para publicar na faixa de teste internal.
 5. Baixe a chave JSON e grave em `PLAY_SERVICE_ACCOUNT_JSON`.

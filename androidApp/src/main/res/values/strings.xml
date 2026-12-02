@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Treino</string>
+    <string name="app_name">Malhou</string>
     <string name="gym_name">Minha academia</string>
 
     <string name="selector_title">Máquinas da sua academia</string>

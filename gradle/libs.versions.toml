@@ -1,6 +1,6 @@
 [versions]
-# Identificador ainda não escolhido. Troque só esta linha antes do primeiro envio à Play.
-app-application-id = "app.treino"
+# Identificador permanente. Não mude depois do primeiro envio à Play.
+app-application-id = "br.com.malhou"
 # 26 fica acima do Credential Manager (API 23) e do Play Age Signals 0.0.6 (API 24).
 app-min-sdk = "26"
 app-version-code-offset = "1000"

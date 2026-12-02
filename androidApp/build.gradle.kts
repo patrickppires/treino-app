@@ -60,7 +60,7 @@ val computedVersionName =
     }
 
 android {
-    namespace = "app.treino"
+    namespace = "br.com.malhou"
     compileSdk = 35
 
     defaultConfig {

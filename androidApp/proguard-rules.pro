@@ -15,7 +15,7 @@
 -dontwarn kotlinx.serialization.**
 
 # Room: entidades e o banco gerado.
--keep class app.treino.data.** { *; }
+-keep class br.com.malhou.data.** { *; }
 -keep class * extends androidx.room.RoomDatabase { *; }
 -keep @androidx.room.Entity class * { *; }
 -dontwarn androidx.room.**

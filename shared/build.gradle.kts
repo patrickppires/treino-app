@@ -27,7 +27,7 @@ kotlin {
 }
 
 android {
-    namespace = "app.treino.shared"
+    namespace = "br.com.malhou.shared"
     compileSdk = 35
     defaultConfig {
         minSdk = libs.versions.app.min.sdk.get().toInt()
