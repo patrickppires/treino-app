@@ -162,14 +162,18 @@ val validateReleaseSigning =
     }
 
 tasks.configureEach {
-    val packagingTask =
-        name == "assembleRelease" ||
-            name == "bundleRelease" ||
-            name.startsWith("packageRelease") ||
-            name.startsWith("signRelease") ||
-            name.startsWith("minifyRelease") ||
-            name.startsWith("shrinkRelease")
-    if (packagingTask) {
+    val signedRelease =
+        name in
+            setOf(
+                "assembleRelease",
+                "bundleRelease",
+                "packageRelease",
+                "packageReleaseBundle",
+                "signReleaseBundle",
+                "minifyReleaseWithR8",
+                "shrinkReleaseRes",
+            )
+    if (signedRelease) {
         dependsOn(validateReleaseSigning)
     }
 }
