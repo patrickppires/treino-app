@@ -1,0 +1,141 @@
+{
+  "cases": [
+    {
+      "id": "chest-press-only-beginner-conservative-hypertrophy",
+      "owned_machine_ids": ["CHEST-PRESS-SEL"],
+      "goal": "hipertrofia",
+      "level": "iniciante",
+      "profile": "conservador",
+      "expect": {
+        "exercise_ids": [
+          "agachamento_peso_corporal",
+          "ponte_gluteo_solo",
+          "supino_maquina_sentado",
+          "bird_dog_solo",
+          "panturrilha_degrau_peso_corporal"
+        ],
+        "uncovered_slot_ids": ["empurrar_pernas", "joelho_ext", "puxar", "empurrar_v", "bracos"],
+        "substituted_from": [null, null, null, null, null],
+        "no_flag": "evitar",
+        "max_level": "iniciante",
+        "dose": {"sets_min": 1, "sets_max": 2, "reps_min": 10, "reps_max": 15, "rir_min": 3, "rest_min": 90, "rest_max": 120}
+      }
+    },
+    {
+      "id": "no-machines-beginner-conservative-hypertrophy",
+      "owned_machine_ids": [],
+      "goal": "hipertrofia",
+      "level": "iniciante",
+      "profile": "conservador",
+      "expect": {
+        "exercise_ids": [
+          "agachamento_peso_corporal",
+          "ponte_gluteo_solo",
+          "flexao_braco_solo",
+          "bird_dog_solo",
+          "panturrilha_degrau_peso_corporal"
+        ],
+        "uncovered_slot_ids": ["empurrar_pernas", "joelho_ext", "puxar", "empurrar_v", "bracos"],
+        "no_flag": "evitar",
+        "dose": {"sets_min": 1, "sets_max": 2, "reps_min": 10, "reps_max": 15, "rir_min": 3, "rest_min": 90, "rest_max": 120}
+      }
+    },
+    {
+      "id": "flat-bench-advanced-conservative-excludes-barbell",
+      "owned_machine_ids": ["CHEST-BENCHFLAT-FREE"],
+      "goal": "hipertrofia",
+      "level": "avancado",
+      "profile": "conservador",
+      "expect": {
+        "exercise_ids": [
+          "agachamento_peso_corporal",
+          "ponte_gluteo_solo",
+          "flexao_braco_solo",
+          "bird_dog_solo",
+          "panturrilha_degrau_peso_corporal"
+        ],
+        "must_exclude": ["supino_reto_barra"],
+        "no_flag": "evitar",
+        "dose": {"sets_min": 1, "sets_max": 2, "reps_min": 10, "reps_max": 15, "rir_min": 3, "rest_min": 90, "rest_max": 120}
+      }
+    },
+    {
+      "id": "flat-bench-advanced-normal-strength-uses-barbell",
+      "owned_machine_ids": ["CHEST-BENCHFLAT-FREE"],
+      "goal": "forca",
+      "level": "avancado",
+      "profile": "normal",
+      "expect": {
+        "exercise_ids": [
+          "agachamento_peso_corporal",
+          "ponte_gluteo_solo",
+          "supino_reto_barra",
+          "prancha_lateral_solo"
+        ],
+        "uncovered_slot_ids": ["puxar", "empurrar_v"],
+        "must_include": ["supino_reto_barra"],
+        "dose": {"sets_min": 3, "sets_max": 5, "reps_min": 3, "reps_max": 6, "rir_min": 2, "rest_min": 120, "rest_max": 180}
+      }
+    },
+    {
+      "id": "cable-alias-unlocks-pulley-curl",
+      "owned_machine_ids": ["CHEST-CROSS-CABLE"],
+      "goal": "hipertrofia",
+      "level": "iniciante",
+      "profile": "conservador",
+      "slots": [
+        {
+          "id": "bracos",
+          "title_pt": "Braços",
+          "pattern_ids": ["FLEX_COTOVELO", "EXT_COTOVELO"],
+          "prefer_compound": false,
+          "required": true
+        }
+      ],
+      "expect": {
+        "exercise_ids": ["rosca_polia_baixa"],
+        "substituted_from": [null],
+        "no_flag": "evitar"
+      }
+    },
+    {
+      "id": "seated-leg-press-substitutes-knee-extension",
+      "owned_machine_ids": ["LEG-PRESSSEL-SEL"],
+      "goal": "hipertrofia",
+      "level": "iniciante",
+      "profile": "conservador",
+      "slots": [
+        {
+          "id": "joelho_ext",
+          "title_pt": "Extensão de joelho",
+          "pattern_ids": ["EXT_JOELHO"],
+          "prefer_compound": false,
+          "required": true
+        }
+      ],
+      "expect": {
+        "exercise_ids": ["leg_press_sentado"],
+        "substituted_from": ["extensora"],
+        "tiers": ["C"],
+        "no_flag": "evitar"
+      }
+    },
+    {
+      "id": "saude-no-machines-skips-optional-cardio",
+      "owned_machine_ids": [],
+      "goal": "saude",
+      "level": "iniciante",
+      "profile": "conservador",
+      "expect": {
+        "exercise_ids": [
+          "agachamento_peso_corporal",
+          "flexao_braco_solo",
+          "ponte_gluteo_solo",
+          "bird_dog_solo"
+        ],
+        "uncovered_slot_ids": ["puxar"],
+        "no_flag": "evitar"
+      }
+    }
+  ]
+}
