@@ -30,7 +30,7 @@ android {
     namespace = "app.treino.shared"
     compileSdk = 35
     defaultConfig {
-        minSdk = 26
+        minSdk = libs.versions.app.min.sdk.get().toInt()
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

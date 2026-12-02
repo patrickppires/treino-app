@@ -4,8 +4,10 @@ Android app (Kotlin, Jetpack Compose) with a Kotlin Multiplatform `shared` modul
 
 ```bash
 python3 tools/build_content_set.py   # rebuild seed JSON from content-src/*.csv
-./gradlew check assembleDebug
+./gradlew check test assembleDebug
 ```
+
+The application id is not final. Change only `app-application-id` in `gradle/libs.versions.toml`. Debug builds append `.debug`. Release signing, Play internal track, and the debug APK artifact are described in `docs/RELEASE.md`.
 
 The bundled content set is `shared/src/commonMain/resources/content_sets/0.1.0.json`. `signature_status` is `placeholder` and every exercise is `rt_review_status = pending` until a licensed trainer signs it. `ContentValidator` is the schema check; `content_set.schema.json` documents the same contract.
 
