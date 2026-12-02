@@ -5,12 +5,19 @@ on:
   push:
     tags:
       - "v*"
+    # Temporary: a push on this branch registers the workflow so workflow_dispatch
+    # can target it before the file exists on the default branch. The job below
+    # does not build on that push.
+    branches:
+      - cursor/treino-mvp-foundation-d447
 
 permissions:
   contents: read
 
 jobs:
   publish:
+    # Branch pushes only register the workflow. Tags and manual runs build the AAB.
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
