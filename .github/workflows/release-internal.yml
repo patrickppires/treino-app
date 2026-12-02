@@ -5,10 +5,6 @@ on:
   push:
     tags:
       - "v*"
-    # One-off: this branch push builds the signed AAB. workflow_dispatch is
-    # blocked for the integration token until the file is on the default branch.
-    branches:
-      - cursor/treino-mvp-foundation-d447
 
 permissions:
   contents: read
