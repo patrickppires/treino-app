@@ -5,10 +5,6 @@ on:
   push:
     tags:
       - "v*"
-    # One-off: this branch push builds the signed AAB. The previous attempt
-    # missed the KSP plugin on the portal and is retried by this commit.
-    branches:
-      - cursor/treino-mvp-foundation-d447
 
 permissions:
   contents: read
