@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.library)
@@ -7,10 +9,8 @@ plugins {
 
 kotlin {
     androidTarget {
-        compilations.all {
-            kotlinOptions {
-                jvmTarget = "17"
-            }
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
         }
     }
 
@@ -28,7 +28,7 @@ kotlin {
 
 android {
     namespace = "br.com.malhou.shared"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         minSdk = libs.versions.app.min.sdk.get().toInt()
     }

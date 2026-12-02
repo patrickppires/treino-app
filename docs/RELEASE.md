@@ -81,4 +81,4 @@ Antes da API aceitar um upload, faça **uma vez** o envio manual:
 
 ## minSdk e R8
 
-`app-min-sdk` está em 26. Isso cobre o Credential Manager (`androidx.credentials` 1.6, API 23 ou superior) e o Play Age Signals (`com.google.android.play:age-signals:0.0.6`, cujo manifesto pede API 24). O release liga o R8 (`minify` e `shrinkResources`) com `androidApp/proguard-rules.pro`.
+`app-min-sdk` está em 26. Isso cobre o Credential Manager (`androidx.credentials` 1.6, API 23 ou superior) e o Play Age Signals (`com.google.android.play:age-signals:0.0.6`, cujo manifesto pede API 24). `compileSdk` e `targetSdk` estão em 36, o mínimo que a Play exige para um envio novo. O release liga o R8 (`minify` e `shrinkResources`) com `androidApp/proguard-rules.pro` e inclui símbolos nativos (`debugSymbolLevel` `SYMBOL_TABLE`) para a biblioteca gráfica do AndroidX.

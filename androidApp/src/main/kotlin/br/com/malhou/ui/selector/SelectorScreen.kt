@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -53,7 +54,7 @@ fun SelectorScreen(
     onReview: () -> Unit,
 ) {
     if (state == null) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
         }
         return
@@ -61,6 +62,7 @@ fun SelectorScreen(
     Column(
         Modifier
             .fillMaxSize()
+            .safeDrawingPadding()
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
         Text(
