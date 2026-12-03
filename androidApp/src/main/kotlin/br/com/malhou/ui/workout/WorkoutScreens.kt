@@ -1,17 +1,21 @@
 package br.com.malhou.ui.workout
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -23,7 +27,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +45,11 @@ import br.com.malhou.domain.WorkoutExerciseRef
 import br.com.malhou.domain.WorkoutSetLog
 import br.com.malhou.domain.WorkoutStatus
 import br.com.malhou.ui.LoadParse
+import br.com.malhou.ui.components.MalhouBottomBar
+import br.com.malhou.ui.components.MalhouTopBar
+import br.com.malhou.ui.components.PrimaryButtonHeight
+import br.com.malhou.ui.components.RestTimer
+import br.com.malhou.ui.components.SamuButton
 import br.com.malhou.ui.foldPt
 import br.com.malhou.ui.formatEpoch
 import br.com.malhou.ui.formatKg
@@ -52,10 +63,9 @@ data class PickerRow(val exercise: Exercise, val patternName: String)
 @Composable
 fun PickerScreen(
     rows: List<PickerRow>,
-    selected: Set<String>,
-    onToggle: (String) -> Unit,
-    onAdd: () -> Unit,
+    onPick: (String) -> Unit,
     onBack: () -> Unit,
+    onSamu: () -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
     val folded = query.foldPt()
@@ -66,17 +76,7 @@ fun PickerScreen(
         }
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.picker_title)) },
-                navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.back)) } },
-            )
-        },
-        bottomBar = {
-            Button(
-                onClick = onAdd,
-                enabled = selected.isNotEmpty(),
-                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
-            ) { Text(stringResource(R.string.picker_add, selected.size)) }
+            MalhouTopBar(stringResource(R.string.picker_title), onBack = onBack, onSamu = onSamu)
         },
     ) { padding ->
         LazyColumn(
@@ -97,8 +97,7 @@ fun PickerScreen(
                 item { Text(stringResource(R.string.picker_empty)) }
             }
             items(visible, key = { it.exercise.id }) { row ->
-                val on = row.exercise.id in selected
-                Card(onClick = { onToggle(row.exercise.id) }) {
+                Card(onClick = { onPick(row.exercise.id) }) {
                     Column(Modifier.padding(16.dp)) {
                         Text(row.exercise.nomePt, style = MaterialTheme.typography.titleMedium)
                         Text(
@@ -106,10 +105,7 @@ fun PickerScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Text(
-                            if (on) stringResource(R.string.selecionado) else row.exercise.resumoExecucao,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+                        Text(row.exercise.resumoExecucao, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
@@ -127,28 +123,46 @@ fun ActiveWorkoutScreen(
     onAdd: () -> Unit,
     onFinish: () -> Unit,
     onSymptom: () -> Unit,
+    showSafetyWarning: Boolean,
+    onAcknowledgeSafety: () -> Unit,
     onBack: () -> Unit,
 ) {
     val reps = remember { mutableStateMapOf<String, String>() }
     val loads = remember { mutableStateMapOf<String, String>() }
     var error by remember { mutableStateOf<Pair<String, SetProblem>?>(null) }
+    var restLeft by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(restLeft) {
+        if (restLeft <= 0) return@LaunchedEffect
+        kotlinx.coroutines.delay(1000)
+        restLeft -= 1
+    }
+    if (showSafetyWarning) {
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(R.string.safety_title)) },
+            text = { Text(stringResource(R.string.safety_body)) },
+            confirmButton = {
+                Button(onClick = onAcknowledgeSafety) { Text(stringResource(R.string.safety_ack)) }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = {
+                    context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:192")))
+                }) { Text(stringResource(R.string.samu_call)) }
+            },
+        )
+    }
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.active_title)) },
-                navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.back)) } },
-            )
+            MalhouTopBar(stringResource(R.string.active_title), onBack = onBack, onSamu = onSymptom)
         },
         bottomBar = {
             Column(
                 Modifier.navigationBarsPadding().padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                OutlinedButton(onClick = onSymptom, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.symptom_button), color = MaterialTheme.colorScheme.error)
-                }
-                Button(onClick = onFinish, modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = onFinish, modifier = Modifier.fillMaxWidth().height(PrimaryButtonHeight)) {
                     Text(stringResource(R.string.finish_workout))
                 }
             }
@@ -159,6 +173,15 @@ fun ActiveWorkoutScreen(
             contentPadding = PaddingValues(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (restLeft > 0) {
+                item {
+                    RestTimer(
+                        secondsLeft = restLeft,
+                        onAdjust = { delta -> restLeft = (restLeft + delta).coerceAtLeast(0) },
+                        onSkip = { restLeft = 0 },
+                    )
+                }
+            }
             item {
                 TextButton(onClick = onAdd) { Text(stringResource(R.string.add_exercise)) }
             }
@@ -180,9 +203,12 @@ fun ActiveWorkoutScreen(
                                 }
                             Text(line)
                         }
+                        val last = logged.lastOrNull()
+                        val repsText = reps[exercise.exerciseId] ?: last?.reps?.toString().orEmpty()
+                        val loadText = loads[exercise.exerciseId] ?: last?.loadKg?.let { formatKg(it) }.orEmpty()
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedTextField(
-                                value = reps[exercise.exerciseId].orEmpty(),
+                                value = repsText,
                                 onValueChange = { reps[exercise.exerciseId] = it.filter { ch -> ch.isDigit() } },
                                 modifier = Modifier.weight(1f),
                                 label = { Text(stringResource(R.string.reps)) },
@@ -190,7 +216,7 @@ fun ActiveWorkoutScreen(
                                 singleLine = true,
                             )
                             OutlinedTextField(
-                                value = loads[exercise.exerciseId].orEmpty(),
+                                value = loadText,
                                 onValueChange = { loads[exercise.exerciseId] = it },
                                 modifier = Modifier.weight(1f),
                                 label = { Text(stringResource(R.string.load)) },
@@ -203,13 +229,13 @@ fun ActiveWorkoutScreen(
                         }
                         Row {
                             TextButton(onClick = {
-                                val parsedReps = reps[exercise.exerciseId]?.toIntOrNull()
+                                val parsedReps = repsText.toIntOrNull()
                                 if (parsedReps == null) {
                                     error = exercise.exerciseId to SetProblem.REPS
                                     return@TextButton
                                 }
                                 val parsedLoad =
-                                    when (val parsed = parseLoad(loads[exercise.exerciseId].orEmpty())) {
+                                    when (val parsed = parseLoad(loadText)) {
                                         LoadParse.Invalid -> {
                                             error = exercise.exerciseId to SetProblem.LOAD
                                             return@TextButton
@@ -219,6 +245,7 @@ fun ActiveWorkoutScreen(
                                 scope.launch {
                                     val problem = onLog(exercise.exerciseId, parsedReps, parsedLoad)
                                     error = problem?.let { exercise.exerciseId to it }
+                                    if (problem == null) restLeft = 90
                                 }
                             }) { Text(stringResource(R.string.save_set)) }
                             if (logged.isEmpty()) {
@@ -249,14 +276,12 @@ fun HistoryScreen(
     rows: List<HistoryRowUi>,
     onOpen: (String) -> Unit,
     onBack: () -> Unit,
+    onSamu: (() -> Unit)? = null,
+    onTab: ((String) -> Unit)? = null,
 ) {
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.history_title)) },
-                navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.back)) } },
-            )
-        },
+        topBar = { MalhouTopBar(stringResource(R.string.history_title), onBack = onBack, onSamu = onSamu) },
+        bottomBar = { if (onTab != null) MalhouBottomBar("history", onTab) },
     ) { padding ->
         if (rows.isEmpty()) {
             Text(stringResource(R.string.history_empty), modifier = Modifier.padding(padding).padding(20.dp))
@@ -342,16 +367,9 @@ fun SamuScreen(
         Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(
-            stringResource(R.string.samu_title),
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.error,
-        )
+        Text(stringResource(R.string.samu_title), style = MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.samu_body), style = MaterialTheme.typography.bodyLarge)
-        Text(stringResource(R.string.samu_number), style = MaterialTheme.typography.headlineMedium)
-        Button(onClick = onCall, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.samu_call))
-        }
+        SamuButton(onClick = onCall, large = true, modifier = Modifier.fillMaxWidth())
         OutlinedButton(onClick = onHome, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.samu_home))
         }

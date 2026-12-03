@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -53,6 +54,7 @@ fun ReviewScreen(
     onToggle: (String, Boolean) -> Unit,
     onConfirm: (markRest: Boolean) -> Unit,
     onBack: () -> Unit,
+    onSamu: () -> Unit = {},
 ) {
     val tenho = choices.values.count { it }
     val nao = choices.values.count { !it }
@@ -70,6 +72,16 @@ fun ReviewScreen(
                 title = { Text(stringResource(R.string.review_title)) },
                 navigationIcon = {
                     TextButton(onClick = onBack) { Text(stringResource(R.string.back)) }
+                },
+                actions = {
+                    Button(
+                        onClick = onSamu,
+                        colors =
+                            ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.error,
+                                contentColor = MaterialTheme.colorScheme.onError,
+                            ),
+                    ) { Text(stringResource(R.string.samu_chip)) }
                 },
             )
         },

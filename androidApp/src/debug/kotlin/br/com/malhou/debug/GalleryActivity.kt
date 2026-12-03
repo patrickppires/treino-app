@@ -18,7 +18,7 @@ import br.com.malhou.rules.SuggestionRequest
 import br.com.malhou.ui.home.HomeScreen
 import br.com.malhou.ui.screening.BirthDateScreen
 import br.com.malhou.ui.screening.BlockedScreen
-import br.com.malhou.ui.screening.ParqScreen
+import br.com.malhou.ui.screening.ParqFormScreen
 import br.com.malhou.ui.screening.TermoScreen
 import br.com.malhou.ui.selector.ReviewScreen
 import br.com.malhou.ui.selector.SelectorScreen
@@ -76,10 +76,29 @@ class GalleryActivity : ComponentActivity() {
                             onConfirm = {},
                             onBack = {},
                         )
-                    "birth" -> BirthDateScreen(existingIso = null, errorFuture = false, onConfirm = {})
-                    "parq" -> ParqScreen(index = 1, onAnswer = {}, onBack = {})
-                    "termo" -> TermoScreen("", false, false, {}, {}, {})
-                    "blocked" -> BlockedScreen()
+                    "birth" -> BirthDateScreen(existingIso = null, errorFuture = false, onConfirm = {}, onSamu = {})
+                    "parq" ->
+                        ParqFormScreen(
+                            answers = listOf(null, null, null, null, null, null, null),
+                            showSamu = false,
+                            onAnswer = { _, _ -> },
+                            onDismissSamu = {},
+                            onContinue = {},
+                            onBack = {},
+                            onSamu = {},
+                        )
+                    "termo" ->
+                        TermoScreen(
+                            name = "Ana Maria",
+                            checked = false,
+                            nameError = false,
+                            onName = {},
+                            onChecked = {},
+                            onAccept = {},
+                            onBack = {},
+                            onSamu = {},
+                        )
+                    "blocked" -> BlockedScreen(onSamu = {})
                     "picker" ->
                         PickerScreen(
                             rows =
@@ -87,10 +106,9 @@ class GalleryActivity : ComponentActivity() {
                                     val pattern = repo.catalog.patternsById[exercise.padraoId]?.nome
                                     PickerRow(exercise, pattern ?: exercise.padraoId)
                                 },
-                            selected = setOf(bodyweight.first().id),
-                            onToggle = {},
-                            onAdd = {},
+                            onPick = {},
                             onBack = {},
+                            onSamu = {},
                         )
                     "active" ->
                         ActiveWorkoutScreen(
@@ -122,6 +140,8 @@ class GalleryActivity : ComponentActivity() {
                             onAdd = {},
                             onFinish = {},
                             onSymptom = {},
+                            showSafetyWarning = false,
+                            onAcknowledgeSafety = {},
                             onBack = {},
                         )
                     "history" ->
@@ -145,21 +165,20 @@ class GalleryActivity : ComponentActivity() {
                                     TrainingProfile.CONSERVADOR,
                                 ),
                             )
-                        SuggestionScreen(workout, repo.catalog.exercisesById.mapValues { it.value.nomePt }, {})
+                        SuggestionScreen(workout, repo.catalog.exercisesById.mapValues { it.value.nomePt }, {}, {})
                     }
                     else ->
                         HomeScreen(
-                            gymName = "Minha academia",
-                            goal = Goal.SAUDE,
-                            level = TrainingLevel.INICIANTE,
-                            profile = TrainingProfile.CONSERVADOR,
-                            machineCount = 18,
+                            greeting = "Bora",
+                            dateLabel = "quarta, 2 de dezembro",
+                            active = null,
+                            last = null,
                             aiAllowed = true,
                             onLog = {},
+                            onContinue = {},
                             onSuggest = {},
-                            onMachines = {},
-                            onHistory = {},
-                            onProfile = {},
+                            onSamu = {},
+                            onTab = {},
                         )
                 }
             }

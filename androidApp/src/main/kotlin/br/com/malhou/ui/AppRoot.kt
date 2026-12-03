@@ -30,19 +30,23 @@ import br.com.malhou.R
 import br.com.malhou.data.BirthDateSave
 import br.com.malhou.data.GateState
 import br.com.malhou.data.MalhouRepository
-import br.com.malhou.domain.TrainingProfile
 import br.com.malhou.domain.WorkoutStatus
 import br.com.malhou.rules.RulesEngine
 import br.com.malhou.rules.SuggestionRequest
 import br.com.malhou.screening.ScreeningPolicy
+import br.com.malhou.ui.home.HomeRecord
 import br.com.malhou.ui.home.HomeScreen
+import br.com.malhou.ui.profile.LicensesScreen
 import br.com.malhou.ui.profile.ProfileScreen
+import br.com.malhou.ui.screening.AiPrefsScreen
 import br.com.malhou.ui.screening.BirthDateScreen
 import br.com.malhou.ui.screening.BlockedScreen
-import br.com.malhou.ui.screening.ParqScreen
-import br.com.malhou.ui.screening.ScreeningNext
+import br.com.malhou.ui.screening.ExtraQuestionsScreen
+import br.com.malhou.ui.screening.HealthConsentScreen
+import br.com.malhou.ui.screening.ParqFormScreen
 import br.com.malhou.ui.screening.ScreeningViewModel
 import br.com.malhou.ui.screening.TermoScreen
+import br.com.malhou.ui.screening.TermsScreen
 import br.com.malhou.ui.selector.ReviewScreen
 import br.com.malhou.ui.selector.SelectorScreen
 import br.com.malhou.ui.selector.SelectorViewModel
@@ -84,9 +88,33 @@ fun AppRoot(repo: MalhouRepository) {
             factory = vmFactory { ScreeningViewModel(repo) },
         )
     val gymName = stringResource(R.string.gym_name)
+    var machinePurpose by remember { mutableStateOf(Routes.PURPOSE_EDIT) }
+
+    fun openSamu() {
+        nav.navigate(Routes.SamuNow)
+    }
+
+    fun continueSuggestion() {
+        scope.launch {
+            nav.navigate(GateRouter.suggestionRoute(repo.snapshot())) {
+                popUpTo(Routes.Home)
+            }
+        }
+    }
 
     NavHost(navController = nav, startDestination = start) {
-        composable(Routes.Selector) {
+        composable(
+            Routes.Selector,
+            arguments =
+                listOf(
+                    navArgument("purpose") {
+                        type = NavType.StringType
+                        defaultValue = Routes.PURPOSE_EDIT
+                    },
+                ),
+        ) { entry ->
+            val purpose = entry.arguments?.getString("purpose") ?: Routes.PURPOSE_EDIT
+            LaunchedEffect(purpose) { machinePurpose = purpose }
             val state by selectorVm.ui.collectAsState()
             SelectorScreen(
                 gymName = gymName,
@@ -94,6 +122,7 @@ fun AppRoot(repo: MalhouRepository) {
                 onSwipe = selectorVm::decide,
                 onUndo = selectorVm::undo,
                 onReview = { nav.navigate(Routes.Review) },
+                onSamu = ::openSamu,
             )
         }
         composable(Routes.Review) {
@@ -102,10 +131,15 @@ fun AppRoot(repo: MalhouRepository) {
                 machines = repo.catalog.orderedMachines,
                 choices = state?.choices.orEmpty(),
                 onToggle = selectorVm::setChoice,
+                onSamu = ::openSamu,
                 onConfirm = { markRest ->
                     scope.launch {
                         selectorVm.confirm(markRest)
-                        nav.resetTo(GateRouter.route(repo.snapshot()))
+                        if (machinePurpose == Routes.PURPOSE_AI) {
+                            continueSuggestion()
+                        } else {
+                            nav.popBackStack(Routes.Home, inclusive = false)
+                        }
                     }
                 },
                 onBack = { nav.popBackStack() },
@@ -117,6 +151,7 @@ fun AppRoot(repo: MalhouRepository) {
             BirthDateScreen(
                 existingIso = current?.birthDateIso,
                 errorFuture = future.value,
+                onSamu = ::openSamu,
                 onConfirm = { iso ->
                     scope.launch {
                         when (repo.saveBirthDate(iso)) {
@@ -129,29 +164,78 @@ fun AppRoot(repo: MalhouRepository) {
                 },
             )
         }
-        composable(Routes.Parq) {
-            val step by screeningVm.step.collectAsState()
-            LaunchedEffect(Unit) { screeningVm.prepare() }
-            ParqScreen(
-                index = step,
-                onAnswer = { yes ->
-                    when (screeningVm.answer(yes)) {
-                        ScreeningNext.TERMO -> nav.navigate(Routes.Termo)
-                        ScreeningNext.SAVE ->
-                            scope.launch {
-                                screeningVm.saveWithoutTermo()
-                                nav.resetTo(GateRouter.route(repo.snapshot()))
-                            }
-                        ScreeningNext.STAY -> Unit
+        composable(Routes.Terms) {
+            TermsScreen(
+                onSamu = ::openSamu,
+                onAccept = {
+                    scope.launch {
+                        repo.acceptTerms()
+                        nav.resetTo(GateRouter.route(repo.snapshot()))
                     }
                 },
-                onBack = { if (!screeningVm.back()) nav.popBackStack() },
+            )
+        }
+        composable(Routes.Health) {
+            HealthConsentScreen(
+                onBack = { nav.popBackStack() },
+                onSamu = ::openSamu,
+                onAccept = {
+                    scope.launch {
+                        repo.acceptHealthConsent()
+                        continueSuggestion()
+                    }
+                },
+            )
+        }
+        composable(Routes.AiPrefs) {
+            AiPrefsScreen(
+                onBack = { nav.popBackStack() },
+                onSamu = ::openSamu,
+                onSave = { goal, level, frequency ->
+                    scope.launch {
+                        repo.saveAiPrefs(goal, level, frequency)
+                        continueSuggestion()
+                    }
+                },
+            )
+        }
+        composable(Routes.Parq) {
+            val answers by screeningVm.parq.collectAsState()
+            val showSamu by screeningVm.samuPrompt.collectAsState()
+            LaunchedEffect(Unit) { screeningVm.prepare() }
+            ParqFormScreen(
+                answers = answers,
+                showSamu = showSamu,
+                onAnswer = screeningVm::setParq,
+                onDismissSamu = screeningVm::dismissSamuPrompt,
+                onContinue = { nav.navigate(Routes.Extras) },
+                onBack = { nav.popBackStack() },
+                onSamu = ::openSamu,
+            )
+        }
+        composable(Routes.Extras) {
+            val answers by screeningVm.extras.collectAsState()
+            ExtraQuestionsScreen(
+                answers = answers,
+                onAnswer = screeningVm::setExtra,
+                onContinue = {
+                    scope.launch {
+                        if (screeningVm.saveIfNoTermo()) {
+                            continueSuggestion()
+                        } else if (screeningVm.answers() != null) {
+                            nav.navigate(Routes.Termo)
+                        }
+                    }
+                },
+                onBack = { nav.popBackStack() },
+                onSamu = ::openSamu,
             )
         }
         composable(Routes.Termo) {
             val name by screeningVm.name.collectAsState()
             val checked by screeningVm.checked.collectAsState()
             val nameError by screeningVm.nameError.collectAsState()
+            LaunchedEffect(Unit) { screeningVm.prepare() }
             TermoScreen(
                 name = name,
                 checked = checked,
@@ -160,52 +244,73 @@ fun AppRoot(repo: MalhouRepository) {
                 onChecked = screeningVm::updateChecked,
                 onAccept = {
                     scope.launch {
-                        if (screeningVm.acceptTermo()) {
-                            nav.resetTo(GateRouter.route(repo.snapshot()))
-                        }
+                        if (screeningVm.acceptTermo()) continueSuggestion()
+                    }
+                },
+                onBack = { nav.popBackStack() },
+                onSamu = ::openSamu,
+            )
+        }
+        composable(Routes.Blocked) { BlockedScreen(onSamu = ::openSamu) }
+        composable(Routes.Home) {
+            HomeRoute(
+                repo = repo,
+                onOpen = { id, empty ->
+                    if (empty) nav.navigate(Routes.picker(id)) else nav.navigate(Routes.active(id))
+                },
+                onContinue = { id -> nav.navigate(Routes.active(id)) },
+                onSuggest = { continueSuggestion() },
+                onSamu = ::openSamu,
+                onTab = { tab ->
+                    when (tab) {
+                        "history" -> nav.navigate(Routes.History)
+                        "machines" -> nav.navigate(Routes.selector(Routes.PURPOSE_EDIT))
+                        "profile" -> nav.navigate(Routes.Profile)
                     }
                 },
             )
-        }
-        composable(Routes.Blocked) { BlockedScreen() }
-        composable(Routes.Home) {
-            HomeRoute(repo = repo, onLog = { id, empty ->
-                if (empty) nav.navigate(Routes.picker(id)) else nav.navigate(Routes.active(id))
-            }, onSuggest = {
-                nav.navigate(
-                    Routes.Suggestion,
-                )
-            }, onMachines = { nav.navigate(Routes.Review) }, onHistory = {
-                nav.navigate(Routes.History)
-            }, onProfile = { nav.navigate(Routes.Profile) })
         }
         composable(Routes.Profile) {
             val current by repo.observeGate().collectAsState(initial = gate)
             val state = current ?: return@composable
             val screening = state.latestScreening
-            val profile =
-                if (screening == null) {
-                    TrainingProfile.CONSERVADOR
-                } else {
-                    ScreeningPolicy.resolveProfile(screening.anyYes, state.level)
-                }
             ProfileScreen(
                 birthDateIso = state.birthDateIso,
                 goal = state.goal,
                 level = state.level,
-                profile = profile,
+                profile = screening?.let { ScreeningPolicy.resolveProfile(it.anyYes, state.level) },
+                frequencyPerWeek = state.frequencyPerWeek,
+                aiPrefsSet = state.aiPrefsSet,
                 onGoal = { scope.launch { repo.updateGoalLevel(it, state.level) } },
                 onLevel = { scope.launch { repo.updateGoalLevel(state.goal, it) } },
                 onBack = { nav.popBackStack() },
+                onSamu = ::openSamu,
+                onLicenses = { nav.navigate(Routes.Licenses) },
+                onTab = { tab ->
+                    when (tab) {
+                        "home" -> nav.popBackStack(Routes.Home, inclusive = false)
+                        "history" -> nav.navigate(Routes.History)
+                        "machines" -> nav.navigate(Routes.selector(Routes.PURPOSE_EDIT))
+                    }
+                },
             )
+        }
+        composable(Routes.Licenses) {
+            LicensesScreen(onBack = { nav.popBackStack() })
         }
         composable(Routes.Picker, listOf(navArgument("workoutId") { type = NavType.StringType })) { entry ->
             val workoutId = entry.arguments?.getString("workoutId") ?: return@composable
-            PickerRoute(repo, workoutId, onBack = { nav.popBackStack() }, onAdded = {
-                nav.navigate(Routes.active(workoutId)) {
-                    popUpTo(Routes.picker(workoutId)) { inclusive = true }
-                }
-            })
+            PickerRoute(
+                repo,
+                workoutId,
+                onBack = { nav.popBackStack() },
+                onSamu = ::openSamu,
+                onAdded = {
+                    nav.navigate(Routes.active(workoutId)) {
+                        popUpTo(Routes.picker(workoutId)) { inclusive = true }
+                    }
+                },
+            )
         }
         composable(Routes.Active, listOf(navArgument("workoutId") { type = NavType.StringType })) { entry ->
             val workoutId = entry.arguments?.getString("workoutId") ?: return@composable
@@ -227,15 +332,36 @@ fun AppRoot(repo: MalhouRepository) {
                 onHome = { nav.resetTo(Routes.Home) },
             )
         }
+        composable(Routes.SamuNow) {
+            val context = LocalContext.current
+            SamuScreen(
+                onCall = {
+                    context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:192")))
+                },
+                onHome = { nav.popBackStack() },
+            )
+        }
         composable(Routes.History) {
-            HistoryRoute(repo, onOpen = { nav.navigate(Routes.historyDetail(it)) }, onBack = { nav.popBackStack() })
+            HistoryRoute(
+                repo,
+                onOpen = { nav.navigate(Routes.historyDetail(it)) },
+                onBack = { nav.popBackStack() },
+                onSamu = ::openSamu,
+                onTab = { tab ->
+                    when (tab) {
+                        "home" -> nav.popBackStack(Routes.Home, inclusive = false)
+                        "machines" -> nav.navigate(Routes.selector(Routes.PURPOSE_EDIT))
+                        "profile" -> nav.navigate(Routes.Profile)
+                    }
+                },
+            )
         }
         composable(Routes.HistoryDetail, listOf(navArgument("workoutId") { type = NavType.StringType })) { entry ->
             val workoutId = entry.arguments?.getString("workoutId") ?: return@composable
             HistoryDetailRoute(repo, workoutId, onBack = { nav.popBackStack() })
         }
         composable(Routes.Suggestion) {
-            SuggestionRoute(repo, onBack = { nav.popBackStack() })
+            SuggestionRoute(repo, onBack = { nav.popBackStack() }, onSamu = ::openSamu)
         }
     }
 }
@@ -243,53 +369,63 @@ fun AppRoot(repo: MalhouRepository) {
 @Composable
 private fun HomeRoute(
     repo: MalhouRepository,
-    onLog: (String, Boolean) -> Unit,
+    onOpen: (String, Boolean) -> Unit,
+    onContinue: (String) -> Unit,
     onSuggest: () -> Unit,
-    onMachines: () -> Unit,
-    onHistory: () -> Unit,
-    onProfile: () -> Unit,
+    onSamu: () -> Unit,
+    onTab: (String) -> Unit,
 ) {
     val gate by repo.observeGate().collectAsState(initial = null)
-    val owned by repo.observeOwned().collectAsState(initial = emptySet())
+    val history by repo.observeHistory().collectAsState(initial = emptyList())
     val state = gate ?: return
     val scope = rememberCoroutineScope()
-    val screening = state.latestScreening
-    val profile =
-        if (screening == null) {
-            TrainingProfile.CONSERVADOR
-        } else {
-            ScreeningPolicy.resolveProfile(screening.anyYes, state.level)
-        }
     val age = state.ageYears ?: ScreeningPolicy.MIN_AGE
+    val active = history.firstOrNull { it.status == "active" }
+    val last = history.firstOrNull { it.status != "active" }
+    val today =
+        java.time.LocalDate.now().format(
+            java.time.format.DateTimeFormatter.ofPattern(
+                "EEEE, d 'de' MMMM",
+                java.util.Locale.forLanguageTag("pt-BR"),
+            ),
+        )
     HomeScreen(
-        gymName = stringResource(R.string.gym_name),
-        goal = state.goal,
-        level = state.level,
-        profile = profile,
-        machineCount = owned.size,
+        greeting = state.displayName?.let { "Bora, $it" } ?: "Bora",
+        dateLabel = today,
+        active = active?.toHome(active = true),
+        last = last?.toHome(active = false),
         aiAllowed = ScreeningPolicy.aiAllowed(age),
         onLog = {
             scope.launch {
                 val id = repo.startOrResumeWorkout()
-                onLog(id, repo.exerciseCount(id) == 0)
+                onOpen(id, repo.exerciseCount(id) == 0)
             }
         },
+        onContinue = onContinue,
         onSuggest = onSuggest,
-        onMachines = onMachines,
-        onHistory = onHistory,
-        onProfile = onProfile,
+        onSamu = onSamu,
+        onTab = onTab,
     )
 }
+
+private fun br.com.malhou.data.HistoryProjection.toHome(active: Boolean) =
+    HomeRecord(
+        id = id,
+        startedAtEpochMs = startedAtEpochMs,
+        setCount = setCount,
+        exerciseCount = exerciseCount,
+        active = active,
+    )
 
 @Composable
 private fun PickerRoute(
     repo: MalhouRepository,
     workoutId: String,
     onBack: () -> Unit,
+    onSamu: () -> Unit,
     onAdded: () -> Unit,
 ) {
     val owned by repo.observeOwned().collectAsState(initial = emptySet())
-    val selected = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(setOf<String>()) }
     val scope = rememberCoroutineScope()
     val rows =
         repo.catalog.availableExercises(owned).map { exercise ->
@@ -297,17 +433,14 @@ private fun PickerRoute(
         }
     PickerScreen(
         rows = rows,
-        selected = selected.value,
-        onToggle = { id ->
-            selected.value = if (id in selected.value) selected.value - id else selected.value + id
-        },
-        onAdd = {
+        onPick = { id ->
             scope.launch {
-                repo.addExercises(workoutId, selected.value.toList())
+                repo.addExercises(workoutId, listOf(id))
                 onAdded()
             }
         },
         onBack = onBack,
+        onSamu = onSamu,
     )
 }
 
@@ -322,6 +455,7 @@ private fun ActiveRoute(
 ) {
     val exercises by repo.observeExercises(workoutId).collectAsState(initial = emptyList())
     val sets by repo.observeSets(workoutId).collectAsState(initial = emptyList())
+    val gate by repo.observeGate().collectAsState(initial = null)
     val scope = rememberCoroutineScope()
     ActiveWorkoutScreen(
         exercises = exercises,
@@ -346,6 +480,8 @@ private fun ActiveRoute(
                 onSymptom()
             }
         },
+        showSafetyWarning = gate?.firstLogWarningSeen == false,
+        onAcknowledgeSafety = { scope.launch { repo.acknowledgeFirstLogWarning() } },
         onBack = onBack,
     )
 }
@@ -355,6 +491,8 @@ private fun HistoryRoute(
     repo: MalhouRepository,
     onOpen: (String) -> Unit,
     onBack: () -> Unit,
+    onSamu: () -> Unit,
+    onTab: (String) -> Unit,
 ) {
     val rows by repo.observeHistory().collectAsState(initial = emptyList())
     val active = stringResource(R.string.status_active)
@@ -380,6 +518,8 @@ private fun HistoryRoute(
             },
         onOpen = onOpen,
         onBack = onBack,
+        onSamu = onSamu,
+        onTab = onTab,
     )
 }
 
@@ -403,6 +543,7 @@ private fun HistoryDetailRoute(
 private fun SuggestionRoute(
     repo: MalhouRepository,
     onBack: () -> Unit,
+    onSamu: () -> Unit,
 ) {
     val gate by repo.observeGate().collectAsState(initial = null)
     val owned by repo.observeOwned().collectAsState(initial = emptySet())
@@ -418,6 +559,7 @@ private fun SuggestionRoute(
         workout = workout,
         exerciseNames = repo.catalog.exercisesById.mapValues { it.value.nomePt },
         onBack = onBack,
+        onSamu = onSamu,
     )
 }
 

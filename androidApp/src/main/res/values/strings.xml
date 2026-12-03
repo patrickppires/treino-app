@@ -23,19 +23,36 @@
     <string name="cancelar">Cancelar</string>
     <string name="back">Voltar</string>
 
-    <string name="birth_title">Quando você nasceu?</string>
-    <string name="birth_body">A data fica salva neste aparelho e não pode ser alterada.</string>
-    <string name="birth_locked">Data salva neste aparelho.</string>
-    <string name="birth_pick">Escolher data</string>
+    <string name="birth_title">Qual é a sua data de nascimento?</string>
+    <string name="birth_body">A data fica só neste aparelho e não pode ser alterada. Ela não é enviada para análise nem para registro de uso.</string>
+    <string name="birth_locked">Data salva neste aparelho. Ela não pode ser alterada.</string>
+    <string name="birth_field">Data de nascimento</string>
+    <string name="birth_placeholder">dd/mm/aaaa</string>
     <string name="birth_future">Escolha uma data que já passou.</string>
+    <string name="birth_invalid">Essa data não existe.</string>
     <string name="continuar">Continuar</string>
 
-    <string name="blocked_title">App disponível para maiores de 18 anos</string>
-    <string name="blocked_body">Com a data informada, não dá para seguir.</string>
+    <string name="blocked_title">Não é possível continuar</string>
+    <string name="blocked_body">Com a data informada, o Malhou não pode seguir. A data permanece neste aparelho e não pode ser alterada. Nada foi conferido com um documento.</string>
 
-    <string name="parq_title">Questionário de prontidão</string>
-    <string name="parq_intro">Responda com sinceridade. Um sim não bloqueia o registro do treino.</string>
-    <string name="parq_extra">Pergunta extra</string>
+    <string name="terms_title">Antes de começar</string>
+    <string name="terms_body">Para usar o app, leia e aceite. O Malhou guarda o treino neste aparelho. A sugestão de treino, quando você pedir, é um rascunho informativo e não substitui uma avaliação de saúde. A data de nascimento fica só neste aparelho.</string>
+    <string name="terms_check">Li e aceito os Termos de Uso e a nota de privacidade.</string>
+
+    <string name="health_title">Dados de saúde</string>
+    <string name="health_body">As próximas perguntas tratam da sua saúde. Pela Lei Geral de Proteção de Dados, artigo 11, inciso I, esses dados só podem ser usados com o seu consentimento específico e destacado. Ficam neste aparelho: as respostas, a data e a hora deste aceite, e a versão deste texto. A data de nascimento não entra neste registro e não é enviada para análise nem para registro de uso. Versão consent-saude-1.</string>
+    <string name="health_check">Consinto o uso destes dados de saúde neste aparelho, para a sugestão de treino.</string>
+
+    <string name="ai_prefs_title">Para a sugestão</string>
+    <string name="ai_prefs_body">Objetivo, nível e frequência só entram quando você pede a sugestão de treino.</string>
+    <string name="frequency_label">Vezes por semana</string>
+    <string name="frequency_value">%1$d vezes</string>
+
+    <string name="parq_pending">Responda as 7 perguntas</string>
+    <string name="parq_samu_body">Essa resposta pede atenção agora. Se há dor no peito, tontura ou mal-estar, pare e ligue para o SAMU 192. Você pode continuar o questionário depois.</string>
+    <string name="parq_samu_continue">Continuar o questionário</string>
+    <string name="extras_title">Perguntas adicionais</string>
+    <string name="extras_body">Estas três perguntas vêm depois do questionário da lei. Nenhuma resposta vem marcada.</string>
     <string name="sim">Sim</string>
     <string name="nao">Não</string>
 
@@ -45,11 +62,34 @@
     <string name="termo_name_error">Escreva seu nome para aceitar.</string>
     <string name="termo_accept">Aceitar e continuar</string>
 
-    <string name="home_heading">O que você quer fazer?</string>
+    <string name="home_heading">Vamos treinar?</string>
+    <string name="home_kicker_free">Treino livre</string>
+    <string name="home_kicker_active">Em andamento</string>
+    <string name="home_register">Registrar\ntreino</string>
+    <string name="home_continue">Continuar\ntreino</string>
+    <string name="home_sets_unit">séries</string>
     <string name="home_log">Registrar treino</string>
+    <string name="licenses_title">Licenças de código aberto</string>
+    <string name="licenses_open">Fontes Anton, Barlow Condensed e Inter</string>
     <string name="home_log_sub">Gratuito. Séries, repetições e carga.</string>
+    <string name="home_last">Último registro</string>
     <string name="home_suggest">Sugestão de treino</string>
-    <string name="home_suggest_sub">Prévia pelas regras, com as máquinas que você marcou. A versão com IA fica para depois.</string>
+    <string name="home_suggest_sub">Rascunho com as máquinas da sua academia. Marque as máquinas quando quiser liberar.</string>
+    <string name="home_suggest_cta">Pedir sugestão</string>
+    <string name="nav_train">Treino</string>
+    <string name="nav_history">Histórico</string>
+    <string name="nav_machines">Máquinas</string>
+    <string name="nav_profile">Perfil</string>
+    <string name="samu_chip">SAMU 192</string>
+    <string name="safety_title">Antes de registrar</string>
+    <string name="safety_body">O registro manual não passa pelo questionário de saúde. Pare na hora se sentir dor no peito, tontura, falta de ar ou mal-estar, e ligue para o SAMU 192. O botão SAMU 192 fica no topo durante o treino.</string>
+    <string name="safety_ack">Entendi e quero registrar</string>
+    <string name="rest_label">Descanso</string>
+    <string name="rest_minus">−15 s</string>
+    <string name="rest_plus">+15 s</string>
+    <string name="rest_skip">Pular</string>
+    <string name="badge_conservative">Conservador</string>
+    <string name="conservative_note">Cargas e volume mais leves, sem ir até a falha, com progressão gradual.</string>
     <string name="home_suggest_off">Indisponível para a sua idade. O registro manual continua livre.</string>
     <string name="home_machines">Máquinas</string>
     <string name="home_history">Histórico</string>
@@ -115,17 +155,4 @@
     <string name="suggestion_dose">%1$d–%2$d séries · %3$d–%4$d reps · RIR ≥ %5$d · descanso %6$d–%7$d s</string>
     <string name="content_version">Conteúdo %1$s</string>
     <string name="recommended_sets">Séries sugeridas: %1$d</string>
-
-    <string-array name="parq_questions">
-        <item>Algum médico já disse que você tem um problema de coração e que só deve fazer atividade física com acompanhamento?</item>
-        <item>Você sente dor no peito quando faz atividade física?</item>
-        <item>No último mês, você sentiu dor no peito mesmo sem fazer atividade física?</item>
-        <item>Você perde o equilíbrio por tontura ou já perdeu a consciência?</item>
-        <item>Você tem um problema ósseo ou articular que pode piorar se mudar sua atividade física?</item>
-        <item>Você usa algum medicamento para pressão arterial ou para o coração?</item>
-        <item>Existe algum outro motivo para você evitar atividade física agora?</item>
-        <item>Você está grávida?</item>
-        <item>Você passou por cirurgia nos últimos 6 meses?</item>
-        <item>Você tem uma lesão que dói ou limita algum movimento?</item>
-    </string-array>
 </resources>

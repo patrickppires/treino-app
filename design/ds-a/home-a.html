@@ -1,0 +1,60 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:360px;height:780px;overflow:hidden;background:#141413}
+body{position:relative;font-family:'Inter',sans-serif;color:#F1EFE6}
+.tex{position:absolute;inset:0;pointer-events:none}
+.d{font-family:'Anton',sans-serif;text-transform:uppercase;letter-spacing:.01em;font-weight:400}
+.n{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-feature-settings:"tnum"}
+.sb{position:absolute;top:0;left:0;right:0;height:26px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font:600 12px 'Inter';color:#F1EFE6}
+.tape{position:absolute;left:0;right:0;top:26px;height:9px;background:repeating-linear-gradient(-45deg,#F2C200 0 9px,#141413 9px 18px)}
+.hd{position:absolute;top:46px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start}
+.hi{font:600 12px 'Inter';color:#BDB9AB;letter-spacing:.04em}
+.nm{font-size:26px;line-height:28px;margin-top:2px}
+.ex{display:inline-block;margin-top:5px;font:700 9px 'Inter';letter-spacing:.12em;color:#141413;background:#BDB9AB;padding:2px 6px}
+.sos{font:600 10px 'Inter';color:#F1EFE6;border:1px solid #8D8A7F;padding:6px 9px;border-radius:2px;line-height:12px;text-align:right}
+.sos b{color:#F2C200;font-weight:700}
+.cta{position:absolute;top:128px;left:18px;right:18px;height:170px;background:#1F6B45;clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%);padding:16px 18px;color:#fff}
+.cta .k{font:600 11px 'Inter';letter-spacing:.14em;text-transform:uppercase;color:#D7EFE3}
+.cta .t{font-size:56px;line-height:52px;margin-top:8px}
+.cta .s{position:absolute;left:18px;bottom:14px;font:600 13px 'Inter';color:#fff}
+.cta .big{position:absolute;right:14px;top:6px;font-size:120px;line-height:120px;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.35)}
+.cta .arr{position:absolute;right:30px;bottom:12px;font:700 30px 'Barlow Condensed';color:#fff}
+.sec{position:absolute;left:18px;right:18px}
+.lab{font:700 10px 'Inter';letter-spacing:.18em;text-transform:uppercase;color:#BDB9AB}
+.nx{top:316px;border-top:3px solid #F1EFE6;padding-top:8px}
+.nx .t{font-size:40px;line-height:42px;margin-top:4px}
+.nx .m{display:flex;gap:18px;margin-top:6px}
+.nx .m div{font:600 12px 'Inter';color:#D9D6CA}
+.nx .m span{font:700 26px 'Barlow Condensed';color:#F1EFE6;margin-right:4px}
+.ls{top:446px;border-top:1px solid #55534B;padding-top:8px;display:flex;justify-content:space-between;align-items:flex-end}
+.ls .big{font:700 62px/54px 'Barlow Condensed';color:#F2C200}
+.ls .big small{font:700 20px 'Barlow Condensed';color:#F1EFE6;margin-left:4px}
+.ls .r{text-align:right;font:600 12px/17px 'Inter';color:#D9D6CA}
+.ai{top:540px;height:128px;background:#F2C200;color:#141413;padding:12px 16px;clip-path:polygon(0 0,100% 0,100% 100%,14px 100%,0 calc(100% - 14px))}
+.ai .k{font:800 10px 'Inter';letter-spacing:.16em}
+.ai .t{font-size:30px;line-height:31px;margin-top:6px}
+.ai .s{font:600 12px/15px 'Inter';margin-top:8px;max-width:230px}
+.ai .go{position:absolute;right:14px;bottom:10px;width:40px;height:40px;background:#141413;color:#F2C200;font:700 24px/40px 'Barlow Condensed';text-align:center}
+.nav{position:absolute;left:0;right:0;bottom:18px;height:66px;background:#0D0D0C;border-top:2px solid #F1EFE6;display:flex}
+.nav div{flex:1;text-align:center;padding-top:10px;font:600 11px 'Inter';color:#BDB9AB;letter-spacing:.04em}
+.nav i{display:block;width:22px;height:4px;margin:0 auto 7px;background:#55534B}
+.nav .on{color:#F1EFE6}.nav .on i{background:#1F6B45;height:6px;width:34px}
+.gp{position:absolute;bottom:6px;left:50%;margin-left:-60px;width:120px;height:4px;border-radius:2px;background:#F1EFE6;opacity:.8}
+.navbg{position:absolute;left:0;right:0;bottom:0;height:18px;background:#0D0D0C}
+</style></head><body>
+<svg class="tex" width="360" height="780"><defs>
+<filter id="r"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -1.6 1.0"/></filter>
+<filter id="p"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="9"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.2 -.8"/></filter></defs>
+<rect width="360" height="780" filter="url(#r)" opacity=".16"/>
+<rect width="360" height="780" filter="url(#p)" opacity=".55"/></svg>
+<div class="sb"><span>12:00</span><span>▲ ▮ 80%</span></div>
+<div class="tape"></div>
+<div class="hd"><div><div class="hi">QUARTA, 2 DE DEZEMBRO</div><div class="d nm">Bora, Usuário</div><span class="ex">DADOS DE EXEMPLO</span></div>
+<div class="sos">Sintoma?<br><b>SAMU 192</b></div></div>
+<div class="sec cta" style="left:18px;right:18px"><div class="k">Superior B em andamento</div><div class="d t">Continuar<br>treino</div><div class="d big">B</div><div class="s">Remada sentada · série 2 de 3</div><div class="arr">→</div></div>
+<div class="sec nx"><div class="lab">Próximo treino</div><div class="d t">Inferior A · Qui</div><div class="m"><div><span>4</span>exercícios</div><div><span>50</span>min</div><div><span>12</span>séries</div></div></div>
+<div class="sec ls"><div><div class="lab" style="margin-bottom:6px">Último registro · exemplo</div><div class="big">6.100<small>KG</small></div></div><div class="r">Superior A<br>Ontem · 48 min<br>13 séries</div></div>
+<div class="sec ai"><div class="k">SUGESTÃO DE TREINO · IA</div><div class="d t">Sugestão de treino<br>gerada por IA</div><div class="s">De caráter geral. Toque para começar.</div><div class="go">→</div></div>
+<div class="nav"><div class="on"><i></i>TREINO</div><div><i></i>HISTÓRICO</div><div><i></i>MÁQUINAS</div><div><i></i>PERFIL</div></div>
+<div class="navbg"></div><div class="gp"></div>
+</body></html>

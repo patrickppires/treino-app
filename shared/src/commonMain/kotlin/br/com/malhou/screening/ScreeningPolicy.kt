@@ -28,29 +28,59 @@ object ScreeningPolicy {
     const val AI_MAX_AGE: Int = 69
     const val RESCREEN_MONTHS: Int = 12
     const val MIN_TYPED_NAME: Int = 5
-    const val TERMO_VERSION: String = "termo-responsabilidade-1"
+    const val TERMO_VERSION: String = "anexo-ii-lei-16724-2018"
+    const val TERMS_VERSION: String = "termos-uso-1"
+    const val HEALTH_CONSENT_VERSION: String = "consent-saude-1"
+    const val PARQ_COUNT: Int = 7
+    const val EXTRA_COUNT: Int = 3
+
+    const val PARQ_TITLE: String = "Questionário de Prontidão para Atividade Física (PAR-Q)"
+
+    const val PARQ_PREAMBLE: String =
+        "Este questionário tem o objetivo de identificar a necessidade de avaliação " +
+            "por um médico antes do início da atividade física. " +
+            "Caso você responda “SIM” a uma ou mais perguntas, converse com seu médico " +
+            "ANTES de aumentar seu nível atual de atividade física. " +
+            "Mencione este questionário e as perguntas às quais você respondeu “SIM”. " +
+            "Por favor, assinale “SIM” ou “NÃO” às seguintes perguntas:"
+
+    val parqQuestions: List<String> =
+        listOf(
+            "Algum médico já disse que você possui algum problema de coração e que só deveria " +
+                "realizar atividade física supervisionado por profissionais de saúde?",
+            "Você sente dores no peito quando pratica atividade física?",
+            "No último mês, você sentiu dores no peito quando praticou atividade física?",
+            "Você apresenta desequilíbrio devido à tontura e/ou perda de consciência?",
+            "Você possui algum problema ósseo ou articular que poderia ser piorado pela atividade física?",
+            "Você toma atualmente algum medicamento para pressão arterial e/ou problema de coração?",
+            "Sabe de alguma outra razão pela qual você não deve praticar atividade física?",
+        )
+
+    val extraQuestions: List<String> =
+        listOf(
+            "Você está grávida?",
+            "Você passou por cirurgia nos últimos 6 meses?",
+            "Você tem uma lesão que dói ou limita algum movimento?",
+        )
 
     val termoText: String =
         """
-        Termo de responsabilidade (versão $TERMO_VERSION)
+        Termo de Responsabilidade para Prática de Atividade Física (versão $TERMO_VERSION)
 
-        Você marcou sim em pelo menos uma resposta do questionário.
+        Estou ciente de que é recomendável conversar com um médico antes de aumentar meu nível atual de atividade física, por ter respondido “SIM” a uma ou mais perguntas do “Questionário de Prontidão para Atividade Física” (PAR-Q). Assumo plena responsabilidade por qualquer atividade física praticada sem o atendimento a essa recomendação.
 
-        A sugestão de treino, quando existir, seguirá um perfil conservador:
-        menos séries, mais repetições em reserva e exercícios de menor exigência,
-        dentro das máquinas que você marcou.
-
-        Isso não substitui uma avaliação de saúde. Se um médico orientou limitar atividade, siga essa orientação.
-
-        Ao aceitar, você declara que:
-        - as respostas são verdadeiras;
-        - vai parar na hora se sentir dor no peito, tontura, falta de ar ou mal-estar;
-        - nesse caso vai pedir ajuda e pode ligar para o SAMU 192;
-        - o registro manual do treino continua sob sua responsabilidade.
-
-        O texto aceito fica salvo neste aparelho, com a data e o seu nome,
-        e não é apagado quando você responder de novo.
+        O nome abaixo fica visível para você conferir. O aceite, o nome, a data, a hora e esta versão ficam salvos neste aparelho e não são apagados quando você responder de novo.
         """.trimIndent()
+
+    init {
+        check(parqQuestions.size == PARQ_COUNT)
+        check(extraQuestions.size == EXTRA_COUNT)
+    }
+
+    fun showsSamu(answers: ScreeningAnswers): Boolean =
+        answers.chestPainDuringActivity ||
+            answers.chestPainAtRestLastMonth ||
+            answers.dizzinessOrBlackout
 
     fun ageYears(
         birthDate: LocalDate,
@@ -104,7 +134,7 @@ object ScreeningPolicy {
             aiAllowed = aiAllowed(age),
             profile = resolveProfile(anyYes, level),
             validUntil = screenedOn.plus(DatePeriod(months = RESCREEN_MONTHS)),
-            canLogWorkout = !blocked && termoSatisfied,
+            canLogWorkout = !blocked,
         )
     }
 

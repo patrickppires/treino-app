@@ -2,129 +2,127 @@ package br.com.malhou.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import br.com.malhou.R
 import br.com.malhou.domain.Goal
 import br.com.malhou.domain.TrainingLevel
 import br.com.malhou.domain.TrainingProfile
+import br.com.malhou.ui.components.AiTag
+import br.com.malhou.ui.components.LastRecordCard
+import br.com.malhou.ui.components.MalhouBottomNav
+import br.com.malhou.ui.components.NavItem
+import br.com.malhou.ui.components.PlateCta
+import br.com.malhou.ui.components.SamuButton
+import br.com.malhou.ui.components.ZebraStripe
+import br.com.malhou.ui.components.rubberFloor
+import br.com.malhou.ui.formatEpoch
+import br.com.malhou.ui.theme.MalhouText
+import br.com.malhou.ui.theme.Space
+
+data class HomeRecord(
+    val id: String,
+    val startedAtEpochMs: Long,
+    val setCount: Int,
+    val exerciseCount: Int,
+    val active: Boolean,
+)
 
 @Composable
 fun HomeScreen(
-    gymName: String,
-    goal: Goal,
-    level: TrainingLevel,
-    profile: TrainingProfile,
-    machineCount: Int,
+    greeting: String,
+    dateLabel: String,
+    active: HomeRecord?,
+    last: HomeRecord?,
     aiAllowed: Boolean,
     onLog: () -> Unit,
+    onContinue: (String) -> Unit,
     onSuggest: () -> Unit,
-    onMachines: () -> Unit,
-    onHistory: () -> Unit,
-    onProfile: () -> Unit,
+    onSamu: () -> Unit,
+    onTab: (String) -> Unit,
 ) {
-    LazyColumn(
-        Modifier.fillMaxSize().safeDrawingPadding(),
-        contentPadding = PaddingValues(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item {
-            Text(
-                stringResource(R.string.app_name),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Text(gymName, style = MaterialTheme.typography.headlineMedium)
-            Text(stringResource(R.string.home_heading), style = MaterialTheme.typography.bodyLarge)
-        }
-        item {
-            Text(
-                "${goal.label()} · ${level.label()} · ${profile.label()}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        if (!aiAllowed) {
-            item {
+    val tabs =
+        listOf(
+            NavItem(stringResource(R.string.nav_train), "home"),
+            NavItem(stringResource(R.string.nav_history), "history"),
+            NavItem(stringResource(R.string.nav_machines), "machines"),
+            NavItem(stringResource(R.string.nav_profile), "profile"),
+        )
+    Column(Modifier.fillMaxSize().rubberFloor()) {
+        ZebraStripe()
+        Column(
+            Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Space.screen)
+                .padding(top = Space.l, bottom = Space.l),
+            verticalArrangement = Arrangement.spacedBy(Space.l),
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top,
+            ) {
+                Column(Modifier.weight(1f).padding(end = Space.l)) {
+                    Text(
+                        dateLabel.uppercase(),
+                        style = MalhouText.Eyebrow,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        greeting.uppercase(),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                SamuButton(onClick = onSamu)
+            }
+            if (active != null) {
+                PlateCta(
+                    kicker = stringResource(R.string.home_kicker_active),
+                    title = stringResource(R.string.home_continue),
+                    subtitle = stringResource(R.string.history_sets, active.setCount, active.exerciseCount),
+                    letter = "T",
+                    onClick = { onContinue(active.id) },
+                )
+            } else {
+                PlateCta(
+                    kicker = stringResource(R.string.home_kicker_free),
+                    title = stringResource(R.string.home_register),
+                    subtitle = stringResource(R.string.home_log_sub),
+                    letter = "M",
+                    onClick = onLog,
+                )
+            }
+            if (last != null) {
+                LastRecordCard(
+                    eyebrow = stringResource(R.string.home_last),
+                    value = last.setCount.toString(),
+                    unit = stringResource(R.string.home_sets_unit),
+                    detail =
+                        listOf(
+                            formatEpoch(last.startedAtEpochMs),
+                            stringResource(R.string.history_sets, last.setCount, last.exerciseCount),
+                        ),
+                )
+            }
+            if (aiAllowed) {
+                AiTag(onClick = onSuggest)
+            } else {
                 Text(stringResource(R.string.age70_note), style = MaterialTheme.typography.bodyMedium)
             }
         }
-        item {
-            Card(
-                onClick = onLog,
-                colors =
-                    CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
-            ) {
-                Column(Modifier.padding(20.dp)) {
-                    Text(stringResource(R.string.home_log), style = MaterialTheme.typography.titleLarge)
-                    Text(stringResource(R.string.home_log_sub))
-                }
-            }
-        }
-        item {
-            Card(onClick = { if (aiAllowed) onSuggest() }, enabled = aiAllowed) {
-                Column(Modifier.padding(20.dp)) {
-                    Text(stringResource(R.string.home_suggest), style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        stringResource(if (aiAllowed) R.string.home_suggest_sub else R.string.home_suggest_off),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
-        }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                SmallNavCard(
-                    stringResource(R.string.home_machines),
-                    stringResource(R.string.machines_marked, machineCount),
-                    Modifier.weight(1f),
-                    onMachines,
-                )
-                SmallNavCard(stringResource(R.string.home_history), "", Modifier.weight(1f), onHistory)
-            }
-        }
-        item {
-            Card(onClick = onProfile, modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    stringResource(R.string.home_profile),
-                    modifier = Modifier.padding(20.dp),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SmallNavCard(
-    title: String,
-    subtitle: String,
-    modifier: Modifier,
-    onClick: () -> Unit,
-) {
-    Card(onClick = onClick, modifier = modifier) {
-        Column(Modifier.padding(16.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            if (subtitle.isNotEmpty()) {
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium)
-            }
-        }
+        MalhouBottomNav(items = tabs, selectedRoute = "home", onSelect = { onTab(it.route) })
     }
 }
 

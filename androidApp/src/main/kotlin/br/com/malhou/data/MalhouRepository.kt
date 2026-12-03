@@ -36,6 +36,12 @@ data class GateState(
     val birthDateIso: String?,
     val goal: Goal,
     val level: TrainingLevel,
+    val frequencyPerWeek: Int? = null,
+    val termsAccepted: Boolean = false,
+    val healthConsentAccepted: Boolean = false,
+    val displayName: String? = null,
+    val firstLogWarningSeen: Boolean = false,
+    val aiPrefsSet: Boolean = false,
     val latestScreening: ScreeningResult?,
     val today: LocalDate,
 ) {
@@ -69,16 +75,16 @@ class MalhouRepository(
     fun observeGate(): Flow<GateState> =
         combine(
             profileDao.observe(),
-            flagDao.observe(FLAG_SELECTOR),
+            flagDao.observeAll(),
             screeningDao.observeLatest(),
-        ) { profile, confirmed, screening ->
-            toGate(profile, confirmed, screening)
+        ) { profile, flags, screening ->
+            toGate(profile, flags, screening)
         }
 
     suspend fun snapshot(): GateState =
         toGate(
             profile = profileDao.get(),
-            confirmed = flagDao.get(FLAG_SELECTOR),
+            flags = flagDao.all(),
             screening = screeningDao.latest(),
         )
 
@@ -133,6 +139,34 @@ class MalhouRepository(
         profileDao.updateGoalLevel(goal.stored(), level.stored())
     }
 
+    suspend fun acceptTerms() {
+        flagDao.upsert(AppFlagEntity(FLAG_TERMS, "${ScreeningPolicy.TERMS_VERSION}|${now()}"))
+    }
+
+    suspend fun acceptHealthConsent() {
+        flagDao.upsert(AppFlagEntity(FLAG_HEALTH, "${ScreeningPolicy.HEALTH_CONSENT_VERSION}|${now()}"))
+    }
+
+    suspend fun rememberDisplayName(name: String) {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty()) return
+        flagDao.upsert(AppFlagEntity(FLAG_NAME, trimmed))
+    }
+
+    suspend fun acknowledgeFirstLogWarning() {
+        flagDao.upsert(AppFlagEntity(FLAG_FIRST_LOG, "true"))
+    }
+
+    suspend fun saveAiPrefs(
+        goal: Goal,
+        level: TrainingLevel,
+        frequencyPerWeek: Int,
+    ) {
+        profileDao.updateGoalLevel(goal.stored(), level.stored())
+        flagDao.upsert(AppFlagEntity(FLAG_FREQUENCY, frequencyPerWeek.toString()))
+        flagDao.upsert(AppFlagEntity(FLAG_AI_PREFS, "true"))
+    }
+
     suspend fun appendScreening(
         answers: ScreeningAnswers,
         termoAccepted: Boolean,
@@ -151,7 +185,9 @@ class MalhouRepository(
                 termoTypedName = typedName,
             )
         check(!assessment.blockedMinor)
-        check(assessment.canLogWorkout)
+        if (assessment.requiresTermo) {
+            check(termoAccepted && ScreeningPolicy.isAcceptableTypedName(typedName.orEmpty()))
+        }
         val storedBirth = screeningDao.oldestBirthDate()
         check(storedBirth == null || storedBirth == birth)
         val keepTermo = assessment.requiresTermo && termoAccepted
@@ -171,6 +207,9 @@ class MalhouRepository(
                 validUntilIso = assessment.validUntil.toString(),
             )
         screeningDao.insert(record.toEntity())
+        if (keepTermo) {
+            flagDao.upsert(AppFlagEntity(FLAG_NAME, typedName!!.trim()))
+        }
         return record
     }
 
@@ -286,15 +325,24 @@ class MalhouRepository(
 
     private fun toGate(
         profile: ProfileEntity?,
-        confirmed: String?,
+        flags: List<AppFlagEntity>,
         screening: ScreeningEntity?,
     ): GateState {
         val stored = profile ?: ProfileEntity()
+        val byKey = flags.associate { it.key to it.value }
+        val terms = byKey[FLAG_TERMS]
+        val health = byKey[FLAG_HEALTH]
         return GateState(
-            selectorConfirmed = confirmed == "true",
+            selectorConfirmed = byKey[FLAG_SELECTOR] == "true",
             birthDateIso = stored.birthDateIso,
             goal = stored.goal.toGoal(),
             level = stored.level.toLevel(),
+            frequencyPerWeek = byKey[FLAG_FREQUENCY]?.toIntOrNull(),
+            termsAccepted = terms?.substringBefore('|') == ScreeningPolicy.TERMS_VERSION,
+            healthConsentAccepted = health?.substringBefore('|') == ScreeningPolicy.HEALTH_CONSENT_VERSION,
+            displayName = byKey[FLAG_NAME]?.takeIf { it.isNotBlank() },
+            firstLogWarningSeen = byKey[FLAG_FIRST_LOG] == "true",
+            aiPrefsSet = byKey[FLAG_AI_PREFS] == "true",
             latestScreening = screening?.toDomain(),
             today = today(),
         )
@@ -352,6 +400,12 @@ class MalhouRepository(
 
     private companion object {
         const val FLAG_SELECTOR = "selector_confirmed"
+        const val FLAG_TERMS = "terms_accepted"
+        const val FLAG_HEALTH = "health_consent"
+        const val FLAG_NAME = "display_name"
+        const val FLAG_FIRST_LOG = "first_log_warning"
+        const val FLAG_AI_PREFS = "ai_prefs_set"
+        const val FLAG_FREQUENCY = "frequency_per_week"
     }
 }
 

@@ -48,7 +48,7 @@ class ScreeningPolicyTest {
         assertTrue(open.anyYes)
         assertTrue(open.requiresTermo)
         assertFalse(open.termoSatisfied)
-        assertFalse(open.canLogWorkout)
+        assertTrue(open.canLogWorkout)
         assertEquals(TrainingProfile.CONSERVADOR, open.profile)
 
         val accepted = assess(LocalDate(1990, 6, 1), answers(1), termoAccepted = true, name = "Maria")
@@ -70,6 +70,18 @@ class ScreeningPolicyTest {
         assertEquals(TrainingProfile.CONSERVADOR, beginner.profile)
         assertFalse(beginner.requiresTermo)
         assertEquals(TrainingProfile.NORMAL, intermediate.profile)
+    }
+
+    @Test
+    fun chestPainOrDizzinessAnswersShowSamu() {
+        assertFalse(ScreeningPolicy.showsSamu(answers()))
+        assertFalse(ScreeningPolicy.showsSamu(answers(0)))
+        assertTrue(ScreeningPolicy.showsSamu(answers(1)))
+        assertTrue(ScreeningPolicy.showsSamu(answers(2)))
+        assertTrue(ScreeningPolicy.showsSamu(answers(3)))
+        assertFalse(ScreeningPolicy.showsSamu(answers(4)))
+        assertEquals(7, ScreeningPolicy.parqQuestions.size)
+        assertTrue(ScreeningPolicy.parqQuestions[1].contains("dores no peito quando pratica"))
     }
 
     @Test

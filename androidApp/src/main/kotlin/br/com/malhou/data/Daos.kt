@@ -56,6 +56,12 @@ interface FlagDao {
     @Query("SELECT value FROM app_flag WHERE key = :key")
     suspend fun get(key: String): String?
 
+    @Query("SELECT * FROM app_flag")
+    fun observeAll(): Flow<List<AppFlagEntity>>
+
+    @Query("SELECT * FROM app_flag")
+    suspend fun all(): List<AppFlagEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: AppFlagEntity)
 }

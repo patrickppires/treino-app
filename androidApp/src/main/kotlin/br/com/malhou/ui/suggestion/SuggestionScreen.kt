@@ -12,15 +12,16 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import br.com.malhou.R
+import br.com.malhou.domain.TrainingProfile
 import br.com.malhou.rules.CandidateWorkout
 import br.com.malhou.rules.SessionTemplates
+import br.com.malhou.ui.components.ConservadorBadge
+import br.com.malhou.ui.components.MalhouTopBar
 import br.com.malhou.ui.home.label
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -29,13 +30,11 @@ fun SuggestionScreen(
     workout: CandidateWorkout?,
     exerciseNames: Map<String, String>,
     onBack: () -> Unit,
+    onSamu: () -> Unit,
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.suggestion_title)) },
-                navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.back)) } },
-            )
+            MalhouTopBar(stringResource(R.string.suggestion_title), onBack = onBack, onSamu = onSamu)
         },
     ) { padding ->
         if (workout == null) {
@@ -49,7 +48,12 @@ fun SuggestionScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                Text(workout.profile.label(), style = MaterialTheme.typography.titleMedium)
+                if (workout.profile == TrainingProfile.CONSERVADOR) {
+                    ConservadorBadge()
+                    Text(stringResource(R.string.conservative_note), style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    Text(workout.profile.label(), style = MaterialTheme.typography.titleMedium)
+                }
                 Text(stringResource(R.string.content_version, workout.contentVersion))
                 Text(stringResource(R.string.suggestion_banner), style = MaterialTheme.typography.bodyMedium)
             }

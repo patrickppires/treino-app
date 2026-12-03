@@ -6,20 +6,30 @@ import br.com.malhou.screening.ScreeningPolicy
 import kotlinx.datetime.LocalDate
 
 object Routes {
-    const val Selector = "selector"
+    const val PURPOSE_AI = "ai"
+    const val PURPOSE_EDIT = "edit"
+    const val Selector = "selector?purpose={purpose}"
     const val Review = "review"
     const val Birth = "birth"
+    const val Terms = "terms"
+    const val Health = "health"
+    const val AiPrefs = "ai-prefs"
     const val Parq = "parq"
+    const val Extras = "extras"
     const val Termo = "termo"
     const val Blocked = "blocked"
     const val Home = "home"
     const val Profile = "profile"
+    const val Licenses = "licenses"
     const val Picker = "picker/{workoutId}"
     const val Active = "active/{workoutId}"
     const val Samu = "samu/{workoutId}"
+    const val SamuNow = "samu-now"
     const val History = "history"
     const val HistoryDetail = "history/{workoutId}"
     const val Suggestion = "suggestion"
+
+    fun selector(purpose: String) = "selector?purpose=$purpose"
 
     fun picker(id: String) = "picker/$id"
 
@@ -32,18 +42,27 @@ object Routes {
 
 object GateRouter {
     fun route(state: GateState): String {
-        if (!state.selectorConfirmed) return Routes.Selector
         val age = state.ageYears
         if (state.birthDateIso == null || age == null) return Routes.Birth
         if (age < ScreeningPolicy.MIN_AGE) return Routes.Blocked
-        val screening = state.latestScreening
-        val expired =
-            screening != null &&
-                ScreeningPolicy.needsRescreen(LocalDate.parse(screening.validUntilIso), state.today)
-        if (screening == null || expired || (screening.requiresTermo && !screening.termoAccepted)) {
-            return Routes.Parq
-        }
+        if (!state.termsAccepted) return Routes.Terms
         return Routes.Home
+    }
+
+    fun suggestionRoute(state: GateState): String {
+        val age = state.ageYears
+        if (age == null || !ScreeningPolicy.aiAllowed(age)) return Routes.Home
+        if (!state.selectorConfirmed) return Routes.selector(Routes.PURPOSE_AI)
+        if (!state.aiPrefsSet) return Routes.AiPrefs
+        if (!state.healthConsentAccepted) return Routes.Health
+        if (!screeningReady(state)) return Routes.Parq
+        return Routes.Suggestion
+    }
+
+    fun screeningReady(state: GateState): Boolean {
+        val screening = state.latestScreening ?: return false
+        if (ScreeningPolicy.needsRescreen(LocalDate.parse(screening.validUntilIso), state.today)) return false
+        return !screening.requiresTermo || screening.termoAccepted
     }
 }
 

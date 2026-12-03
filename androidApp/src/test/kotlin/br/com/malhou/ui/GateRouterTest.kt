@@ -13,67 +13,76 @@ class GateRouterTest {
     private val today = LocalDate(2026, 12, 2)
 
     @Test
-    fun selectorComesBeforeScreening() {
+    fun birthIsTheFirstScreen() {
+        assertEquals(Routes.Birth, GateRouter.route(state(birth = null, age = null)))
+    }
+
+    @Test
+    fun minorIsBlockedWithoutClaimingACheck() {
+        assertEquals(Routes.Blocked, GateRouter.route(state(birth = "2010-01-01", age = 16)))
+    }
+
+    @Test
+    fun termsComeBeforeHome() {
         assertEquals(
-            Routes.Selector,
-            GateRouter.route(state(confirmed = false, birth = null, screening = null, age = null)),
+            Routes.Terms,
+            GateRouter.route(state(birth = "1990-01-01", age = 36, terms = false)),
         )
     }
 
     @Test
-    fun birthComesAfterMachines() {
-        assertEquals(
-            Routes.Birth,
-            GateRouter.route(state(confirmed = true, birth = null, screening = null, age = null)),
-        )
-    }
-
-    @Test
-    fun minorIsBlocked() {
-        assertEquals(
-            Routes.Blocked,
-            GateRouter.route(state(confirmed = true, birth = "2010-01-01", screening = null, age = 16)),
-        )
-    }
-
-    @Test
-    fun missingOrExpiredScreeningGoesToQuestions() {
-        assertEquals(
-            Routes.Parq,
-            GateRouter.route(state(confirmed = true, birth = "1990-01-01", screening = null, age = 36)),
-        )
-        val expired = screening(validUntil = "2026-12-02", accepted = true, required = false)
-        assertEquals(
-            Routes.Parq,
-            GateRouter.route(state(confirmed = true, birth = "1990-01-01", screening = expired, age = 36)),
-        )
-    }
-
-    @Test
-    fun validScreeningOpensHome() {
-        val current = screening(validUntil = "2027-12-02", accepted = false, required = false)
+    fun acceptedTermsOpenHomeWithoutScreeningOrMachines() {
         assertEquals(
             Routes.Home,
-            GateRouter.route(state(confirmed = true, birth = "1990-01-01", screening = current, age = 36)),
+            GateRouter.route(state(birth = "1990-01-01", age = 36, terms = true, confirmed = false)),
         )
+    }
+
+    @Test
+    fun suggestionAsksForMachinesThenPrefsThenConsentThenParq() {
+        val adult = state(birth = "1990-01-01", age = 36, terms = true)
+        assertEquals(Routes.selector(Routes.PURPOSE_AI), GateRouter.suggestionRoute(adult))
+        val withMachines = adult.copy(selectorConfirmed = true)
+        assertEquals(Routes.AiPrefs, GateRouter.suggestionRoute(withMachines))
+        val withPrefs = withMachines.copy(aiPrefsSet = true)
+        assertEquals(Routes.Health, GateRouter.suggestionRoute(withPrefs))
+        val withConsent = withPrefs.copy(healthConsentAccepted = true)
+        assertEquals(Routes.Parq, GateRouter.suggestionRoute(withConsent))
+        val ready =
+            withConsent.copy(
+                latestScreening = screening(validUntil = "2027-12-02", accepted = false, required = false),
+            )
+        assertEquals(Routes.Suggestion, GateRouter.suggestionRoute(ready))
+    }
+
+    @Test
+    fun yesWithoutTermoStaysOnParq() {
+        val state =
+            state(birth = "1990-01-01", age = 36, terms = true, confirmed = true).copy(
+                aiPrefsSet = true,
+                healthConsentAccepted = true,
+                latestScreening = screening(validUntil = "2027-12-02", accepted = false, required = true),
+            )
+        assertEquals(Routes.Parq, GateRouter.suggestionRoute(state))
     }
 
     private fun state(
-        confirmed: Boolean,
         birth: String?,
-        screening: ScreeningResult?,
         age: Int?,
+        terms: Boolean = false,
+        confirmed: Boolean = false,
     ): GateState {
         return GateState(
             selectorConfirmed = confirmed,
             birthDateIso = birth,
             goal = Goal.SAUDE,
             level = TrainingLevel.INICIANTE,
-            latestScreening = screening,
+            termsAccepted = terms,
+            latestScreening = null,
             today = today,
         ).also {
             if (age != null && birth != null) {
-                check(it.ageYears == age || age == 16 || age == 36)
+                check(it.ageYears == age)
             }
         }
     }
