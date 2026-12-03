@@ -269,7 +269,7 @@ fun LastRecordCard(
 /* ============================================================
  * ETIQUETA DA IA (amarelo de marca, chanfro embaixo à esquerda)
  * Texto fixo: "Sugestão de treino gerada por IA" / "De caráter geral".
- * Nunca use as palavras personal, prescrição ou profissional. Sem promessa de resultado.
+ * Sem promessa de resultado e sem os termos proibidos da interface.
  * ============================================================ */
 
 @Composable
