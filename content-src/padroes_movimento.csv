@@ -1,0 +1,22 @@
+id,nome,descricao,exemplos,articulacoes
+EMP_H,Empurrar horizontal,"Empurrar a carga à frente do tronco (adução horizontal de ombro com extensão de cotovelo). Inclui supino reto, inclinado e declinado e flexão de braço.",Supino máquina|Supino reto com barra|Supino com halteres|Flexão de braço,ombro|cotovelo
+EMP_V,Empurrar vertical,"Empurrar a carga acima da cabeça ou, nas paralelas, para baixo do tronco. Desenvolvimento de ombros e mergulho.",Desenvolvimento máquina|Desenvolvimento com halteres|Paralelas (mergulho),ombro|cotovelo
+PUX_H,Puxar horizontal,"Puxar a carga em direção ao tronco com cotovelo flexionando (remadas) e abdução horizontal de ombro (crucifixo inverso, face pull).",Remada sentada|Remada baixa na polia|Remada curvada|Crucifixo inverso,ombro|cotovelo|escapula
+PUX_V,Puxar vertical,Puxar a carga de cima para baixo ou levar o corpo até a barra (extensão/adução de ombro com flexão de cotovelo). Inclui pullover.,Puxada alta|Barra fixa|Graviton assistido|Pullover,ombro|cotovelo|escapula
+JOELHO_EMPURRAR,Joelho dominante: empurrar pernas,"Extensão de joelho e quadril contra plataforma, com o tronco apoiado. Leg press em todos os ângulos.",Leg press 45°|Leg press sentado|Leg press vertical,joelho|quadril
+JOELHO_AGACHAR,Joelho dominante: agachar,"Agachar ou avançar com a carga sustentada pelo corpo ou por guia: agachamento, hack, passada, afundo, step-up.",Hack squat|Agachamento no Smith|Agachamento goblet|Afundo,joelho|quadril
+EXT_JOELHO,Extensão de joelho (isolador),Extensão de joelho monoarticular sem exigir quadril.,Cadeira extensora,joelho
+FLEX_JOELHO,Flexão de joelho (isolador),Flexão de joelho monoarticular focada em isquiotibiais.,Cadeira flexora|Mesa flexora|Flexora em pé,joelho
+QUADRIL_EXT,Extensão de quadril e dobradiça,"Estender o quadril contra carga: hip thrust, ponte, coice de glúteo, stiff, terra e swing. A dobradiça de quadril (stiff/RDL) entra aqui.",Hip thrust|Coice no cabo|Stiff com halteres|Levantamento terra,quadril
+ABD_QUADRIL,Abdução de quadril (isolador),Afastar a coxa do plano médio do corpo; foco em glúteo médio e mínimo.,Cadeira abdutora|Abdução no cabo,quadril
+ADD_QUADRIL,Adução de quadril (isolador),Aproximar a coxa do plano médio do corpo; foco em adutores.,Cadeira adutora|Adução no cabo,quadril
+FLEX_PLANTAR,Flexão plantar (isolador),Elevar o calcanhar contra carga; gastrocnêmio (joelho estendido) e sóleo (joelho flexionado).,Panturrilha sentada|Panturrilha em pé,tornozelo
+FLEX_COTOVELO,Flexão de cotovelo (isolador),Flexionar o cotovelo contra carga; bíceps e braquial.,Rosca máquina|Rosca Scott|Rosca alternada,cotovelo
+EXT_COTOVELO,Extensão de cotovelo (isolador),Estender o cotovelo contra carga; tríceps. Inclui o tríceps francês e o pushdown (a Smart Fit lista o francês em empurrar vertical; aqui é isolador).,Tríceps pulley|Tríceps máquina|Tríceps francês,cotovelo
+ADUC_HORIZ,Adução horizontal de ombro (isolador),"Aproximar os braços à frente do tronco com cotovelo quase fixo: voador, crucifixo, crossover.",Peck deck|Crossover|Crucifixo com halteres,ombro
+ABD_OMBRO,Abdução de ombro (isolador),Elevar o braço lateralmente; deltoide lateral.,Elevação lateral máquina|Elevação lateral com halteres|Elevação lateral no cabo,ombro
+CORE_FLEX,Core: flexão de tronco e quadril,Flexionar a coluna e/ou o quadril contra carga: abdominal e elevação de pernas.,Abdominal máquina|Abdominal no solo|Elevação de pernas,coluna|quadril
+CORE_EXT,Core: extensão de tronco,"Estender a coluna e o quadril com o tronco: lombar na máquina, banco romano, superman.",Lombar máquina|Banco romano|Superman,coluna|quadril
+CORE_ROT,Core: rotação de tronco,Girar o tronco contra carga; oblíquos.,Rotação de tronco máquina|Lenhador no cabo,coluna
+CORE_ANTI,Core: anti-extensão e anti-rotação (isometria),"Resistir à extensão, flexão lateral ou rotação da coluna sem movimento: prancha, prancha lateral, Pallof, bird dog.",Prancha|Prancha lateral|Pallof press,coluna
+LOCOMOCAO,Locomoção e condicionamento,"Equipamentos cíclicos de cardio: caminhar, correr, pedalar, remar, subir escada.",Esteira|Bicicleta|Elíptico|Simulador de escada|Remo ergométrico,sistemico|quadril|joelho

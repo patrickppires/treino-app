@@ -1,0 +1,61 @@
+equipamento_id,prioridade_seletor,padrao_csv_original,padroes_derivados,n_exercicios
+LEG-PRESS45-PL,P0,Dominante de joelho (empurrar pernas),JOELHO_EMPURRAR|FLEX_PLANTAR,2
+BACK-PULLDOWN-SEL,P0,Puxar vertical,PUX_V,3
+LEG-PRESSSEL-SEL,P0,Dominante de joelho (empurrar pernas),JOELHO_EMPURRAR|FLEX_PLANTAR,3
+LEG-CURLSEAT-SEL,P0,Flexão de joelho (isolador),FLEX_JOELHO,1
+CHEST-PRESS-SEL,P0,Empurrar horizontal,EMP_H,1
+LEG-EXT-SEL,P0,Extensão de joelho (isolador),EXT_JOELHO,2
+HIP-ABD-SEL,P0,Abdução de quadril (isolador),ABD_QUADRIL,1
+CHEST-FLY-SEL,P0,Adução horizontal (isolador),ADUC_HORIZ|PUX_H,2
+HIP-ADD-SEL,P0,Adução de quadril (isolador),ADD_QUADRIL,1
+BACK-ROWSEAT-SEL,P0,Puxar horizontal,PUX_H,1
+SHO-PRESS-SEL,P0,Empurrar vertical,EMP_V,1
+CHEST-BENCHFLAT-FREE,P0,Empurrar horizontal,EMP_H,1
+CORE-ABMACH-SEL,P0,Flexão de tronco,CORE_FLEX,1
+LEG-CURLLYING-SEL,P0,Flexão de joelho (isolador),FLEX_JOELHO,1
+CHEST-CROSS-CABLE,P0,Adução horizontal / vários,ADUC_HORIZ,2
+BENCH-ADJ-FREE,P0,(suporte a vários padrões),EMP_H|EMP_V|PUX_H|JOELHO_AGACHAR|QUADRIL_EXT|EXT_COTOVELO|ADUC_HORIZ|PUX_V|FLEX_COTOVELO,17
+FREE-BARBELL-FREE,P0,(todos),QUADRIL_EXT|FLEX_COTOVELO|EMP_V|PUX_H|JOELHO_AGACHAR,8
+SHO-DUMBBELL-FREE,P0,(todos),JOELHO_AGACHAR|FLEX_COTOVELO|PUX_H|EMP_H|EMP_V|QUADRIL_EXT|EXT_COTOVELO|ADUC_HORIZ|PUX_V|FLEX_PLANTAR|ABD_OMBRO,23
+ARM-PULLEY-CABLE,P0,Extensão/flexão de cotovelo; vários,EXT_COTOVELO|PUX_V|QUADRIL_EXT|PUX_H|ABD_QUADRIL|ADD_QUADRIL|FLEX_COTOVELO|ABD_OMBRO|CORE_FLEX|CORE_ROT|CORE_ANTI,15
+CARD-TREAD,P1,Locomoção,LOCOMOCAO,2
+CARD-BIKE,P1,Locomoção,LOCOMOCAO,1
+CARD-ELLIP,P1,Locomoção,LOCOMOCAO,1
+LEG-HACK-PL,P1,Dominante de joelho (agachar),JOELHO_AGACHAR,1
+ARM-CURL-SEL,P1,Flexão de cotovelo (isolador),FLEX_COTOVELO,1
+ARM-TRI-SEL,P1,Extensão de cotovelo (isolador),EXT_COTOVELO,1
+CALF-SEAT-SEL,P1,Flexão plantar (isolador),FLEX_PLANTAR,1
+BACK-GRAV-ASSIST,P1,Puxar vertical (barra) / Empurrar (mergulho),EMP_V|PUX_V,2
+CHEST-INCLINE-MACH,P1,Empurrar horizontal (inclinado),EMP_H,1
+BACK-ROWLOW-CABLE,P1,Puxar horizontal,PUX_H,1
+LEG-SMITH-PL,P1,Agachar / Empurrar (depende do exercício),JOELHO_AGACHAR|EMP_H|EMP_V|FLEX_PLANTAR,5
+CHEST-BENCHINC-FREE,P1,Empurrar horizontal (inclinado),EMP_H,1
+BACK-LOMBAR-SEL,P1,Extensão de tronco,CORE_EXT,1
+ARM-SCOTT-FREE,P1,Flexão de cotovelo (isolador),FLEX_COTOVELO,2
+GLU-KICK-SEL,P1,Extensão de quadril (isolador),QUADRIL_EXT,1
+GLU-HIPTHRUST-PL,P1,Dominante de quadril (extensão de quadril),QUADRIL_EXT,1
+BACK-ROWPL-PL,P1,Puxar horizontal,PUX_H,1
+CORE-ABBENCH-BW,P1,Flexão de tronco,CORE_FLEX,1
+LEG-RACK-FREE,P1,Dominante de joelho (agachar),JOELHO_AGACHAR,1
+BACK-HYPER-BW,P1,Extensão de tronco,QUADRIL_EXT|CORE_EXT,2
+CORE-CAPTAIN-BW,P1,Flexão de quadril/tronco,CORE_FLEX,1
+HIP-ABDADD-SEL,P1,Abdução/Adução de quadril (isolador),ABD_QUADRIL|ADD_QUADRIL,2
+CARD-STAIR,P2,Locomoção,LOCOMOCAO,1
+FUNC-KB-FREE,P2,Dobradiça de quadril / vários,QUADRIL_EXT|JOELHO_AGACHAR,3
+FUNC-ACC-FREE,P2,(vários),PUX_H|JOELHO_AGACHAR|ABD_OMBRO|CORE_ROT,4
+CORE-PLANK-BW,P2,Anti-extensão,CORE_ANTI,1
+BACK-TBAR-PL,P2,Puxar horizontal,PUX_H,1
+LEG-CURLSTAND-SEL,P2,Flexão de joelho (isolador),FLEX_JOELHO,1
+CALF-STAND-SEL,P2,Flexão plantar (isolador),FLEX_PLANTAR,1
+MULTI-STATION,P2,(vários),PUX_H|PUX_V,2
+LEG-PRESSVERT-PL,P2,Dominante de joelho (empurrar pernas),JOELHO_EMPURRAR,1
+BACK-BARFIXA-BW,P2,Puxar vertical,EMP_V|PUX_V,2
+SHO-LAT-SEL,P2,Abdução de ombro (isolador),ABD_OMBRO,1
+CHEST-DECLINE-MACH,P3,Empurrar horizontal (declinado),EMP_H,1
+CHEST-BENCHDEC-FREE,P3,Empurrar horizontal (declinado),EMP_H,1
+CARD-ROW,P3,Locomoção / Puxar,LOCOMOCAO,1
+BACK-PULLOVER,P3,Puxar vertical (extensão de ombro),PUX_V,1
+LEG-BELT-PL,P3,Dominante de joelho (agachar),JOELHO_AGACHAR,1
+LEG-SQUATMACH-PL,P3,Dominante de joelho (agachar),JOELHO_AGACHAR,1
+LEG-PENDULUM-PL,P3,Dominante de joelho (agachar),JOELHO_AGACHAR,1
+CORE-ROTARY-SEL,P3,Rotação de tronco,CORE_ROT,1

@@ -1,0 +1,95 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1200px;background:#141413;color:#F1EFE6;font-family:'Inter',sans-serif}
+body{padding:36px 40px 40px;position:relative}
+.tex{position:absolute;inset:0;pointer-events:none}
+.z{height:12px;background:repeating-linear-gradient(-45deg,#F2C200 0 12px,#141413 12px 24px);margin:-36px -40px 28px}
+h1{font:400 64px/64px 'Anton';text-transform:uppercase}
+.sub{font:600 13px 'Inter';letter-spacing:.16em;color:#BDB9AB;text-transform:uppercase;margin:8px 0 26px}
+h2{font:400 28px/30px 'Anton';text-transform:uppercase;border-top:3px solid #F1EFE6;padding-top:10px;margin:30px 0 14px}
+.g{display:grid;gap:8px}
+.g8{grid-template-columns:repeat(8,1fr)}.g9{grid-template-columns:repeat(9,1fr)}
+.sw{height:78px;padding:8px 9px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid #55534B;font-size:11px}
+.sw b{font-weight:700}.sw span{font-family:'DejaVu Sans Mono',monospace;font-size:10.5px}
+.row{display:flex;gap:28px;align-items:flex-start}
+.col{flex:1}
+.ty div{border-bottom:1px solid #2F2F2C;padding:6px 0;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.ty small{font:500 11px 'Inter';color:#BDB9AB;white-space:nowrap}
+.an{font-family:'Anton';text-transform:uppercase}.bc{font-family:'Barlow Condensed';font-weight:700}
+.cta{background:#1F6B45;color:#fff;height:170px;width:360px;position:relative;padding:16px 18px;clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%)}
+.cta .k{font:600 10px 'Inter';letter-spacing:.18em;text-transform:uppercase}
+.cta .t{font:400 52px/50px 'Anton';text-transform:uppercase;margin-top:8px}
+.cta .s{position:absolute;left:18px;bottom:14px;font:600 13px 'Inter'}
+.cta .l{position:absolute;right:14px;top:4px;font:400 120px/120px 'Anton';color:rgba(255,255,255,.25)}
+.ai{background:#F2C200;color:#141413;width:360px;padding:12px 16px;position:relative;clip-path:polygon(0 0,100% 0,100% 100%,14px 100%,0 calc(100% - 14px))}
+.ai .k{font:800 10px 'Inter';letter-spacing:.16em}.ai .t{font:400 30px/31px 'Anton';text-transform:uppercase;margin-top:4px;padding-right:40px}.ai .s{font:600 12px 'Inter';margin-top:6px}
+.ai .go{position:absolute;right:0;bottom:0;width:40px;height:40px;background:#141413;color:#F2C200;font:700 24px/40px 'Barlow Condensed';text-align:center}
+.nx{border-top:3px solid #F1EFE6;padding-top:8px;width:360px}
+.nx .e,.lab{font:600 10px 'Inter';letter-spacing:.18em;color:#BDB9AB;text-transform:uppercase}
+.nx .t{font:400 40px/42px 'Anton';text-transform:uppercase}
+.st{display:flex;gap:18px;margin-top:6px;font:600 12px 'Inter';color:#BDB9AB}.st b{font:600 26px 'Barlow Condensed';color:#F1EFE6;margin-right:4px}
+.big{font:700 64px/56px 'Barlow Condensed';color:#F2C200}.big small{font:600 20px 'Barlow Condensed';color:#F1EFE6}
+.samu{display:inline-flex;align-items:center;gap:8px;background:#C9281C;color:#fff;border-radius:999px;padding:0 16px;height:48px;font:600 14px 'Inter'}
+.ph{width:18px;height:18px}
+.badge{display:inline-flex;gap:6px;align-items:center;border:1px solid #F1EFE6;background:#2F2F2C;color:#F1EFE6;padding:4px 8px;border-radius:2px;font:600 10px 'Inter';letter-spacing:.18em}
+.chip{flex:1;text-align:center;padding:14px 0;border:1px solid #8D8A7F;color:#BDB9AB;font:600 14px 'Inter';border-radius:2px}
+.chip.on{background:#2F2F2C;border:2px solid #F1EFE6;color:#F1EFE6}
+.timer{background:#0F3F28;color:#D7EFE3;width:360px;padding:12px;text-align:center}
+.timer .n{font:700 72px/64px 'Barlow Condensed'}.timer .a{font:600 14px 'Inter';display:flex;justify-content:center;gap:22px;margin-top:6px}
+.nav{width:360px;background:#0D0D0C;border-top:2px solid #F1EFE6;display:flex;height:66px}
+.nav div{flex:1;text-align:center;padding-top:10px;font:600 11px 'Inter';letter-spacing:.04em;color:#BDB9AB}
+.nav i{display:block;width:22px;height:4px;margin:0 auto 7px;background:#55534B}.nav .on{color:#F1EFE6}.nav .on i{background:#1F6B45;width:34px;height:6px}
+.ok,.no{padding:12px 14px;border:2px solid;font:500 12px/17px 'Inter'}.ok{border-color:#8ADBA8}.no{border-color:#FFB4AB}
+.tag{font:800 10px 'Inter';letter-spacing:.16em}
+.stripe{height:9px;background:repeating-linear-gradient(-45deg,#F2C200 0 9px,#0D0D0C 9px 18px)}
+.rub{height:60px;border:1px solid #55534B}
+</style></head><body>
+<svg class="tex" width="1200" height="3000"><defs><filter id="r"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -1.6 1.0"/></filter></defs><rect width="1200" height="3000" filter="url(#r)" opacity=".1"/></svg>
+<div class="z"></div>
+<h1>Malhou · Direção A</h1><div class="sub">Borracha de piso + fita de sinalização · só tema escuro · M3 / Compose · folha do design system</div>
+
+<h2>Cores · darkColorScheme</h2>
+<div class="g g8"><div class="sw" style="background:#1F6B45;color:#F1EFE6"><b>primary</b><span>#1F6B45</span></div><div class="sw" style="background:#0F3F28;color:#F1EFE6"><b>primaryContainer</b><span>#0F3F28</span></div><div class="sw" style="background:#F1EFE6;color:#141413"><b>secondary</b><span>#F1EFE6</span></div><div class="sw" style="background:#2F2F2C;color:#F1EFE6"><b>secondaryContainer</b><span>#2F2F2C</span></div><div class="sw" style="background:#F2C200;color:#141413"><b>tertiary</b><span>#F2C200</span></div><div class="sw" style="background:#3A3000;color:#F1EFE6"><b>tertiaryContainer</b><span>#3A3000</span></div><div class="sw" style="background:#141413;color:#F1EFE6"><b>background</b><span>#141413</span></div><div class="sw" style="background:#191918;color:#F1EFE6"><b>surfaceContainerLow</b><span>#191918</span></div><div class="sw" style="background:#1F1F1D;color:#F1EFE6"><b>surfaceContainer</b><span>#1F1F1D</span></div><div class="sw" style="background:#262624;color:#F1EFE6"><b>surfaceContainerHigh</b><span>#262624</span></div><div class="sw" style="background:#2F2F2C;color:#F1EFE6"><b>surfaceContainerHighest</b><span>#2F2F2C</span></div><div class="sw" style="background:#2A2A27;color:#F1EFE6"><b>surfaceVariant</b><span>#2A2A27</span></div><div class="sw" style="background:#8D8A7F;color:#141413"><b>outline</b><span>#8D8A7F</span></div><div class="sw" style="background:#55534B;color:#F1EFE6"><b>outlineVariant</b><span>#55534B</span></div><div class="sw" style="background:#FFB4AB;color:#141413"><b>error</b><span>#FFB4AB</span></div><div class="sw" style="background:#5C1A16;color:#F1EFE6"><b>errorContainer</b><span>#5C1A16</span></div></div>
+<h2>Cores de domínio</h2>
+<div class="g g9"><div class="sw" style="background:#F2C200;color:#141413"><b>fita</b><span>#F2C200</span></div><div class="sw" style="background:#F1EFE6;color:#141413"><b>osso</b><span>#F1EFE6</span></div><div class="sw" style="background:#BDB9AB;color:#141413"><b>cinza</b><span>#BDB9AB</span></div><div class="sw" style="background:#141413;color:#F1EFE6"><b>borracha</b><span>#141413</span></div><div class="sw" style="background:#8FCBAA;color:#141413"><b>verdeTexto</b><span>#8FCBAA</span></div><div class="sw" style="background:#8ADBA8;color:#141413"><b>success</b><span>#8ADBA8</span></div><div class="sw" style="background:#14502C;color:#F1EFE6"><b>successContainer</b><span>#14502C</span></div><div class="sw" style="background:#C9281C;color:#F1EFE6"><b>samu</b><span>#C9281C</span></div><div class="sw" style="background:#4A0F0C;color:#F1EFE6"><b>samuContainer</b><span>#4A0F0C</span></div></div>
+
+<h2>Regra amarelo x SAMU 192</h2>
+<div class="row"><div class="col ok"><b style="color:#8ADBA8">CERTO</b><br>Amarelo = número, etiqueta da IA e faixa decorativa. SAMU = pílula vermelha com telefone, sozinha, sem faixa na tela.<br><br><span class="big" style="font-size:44px">6.100<small> KG</small></span> &nbsp; <span class="samu"><svg class="ph" viewBox="0 0 24 24"><path fill="#fff" d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>SAMU 192</span></div>
+<div class="col no"><b style="color:#FFB4AB">ERRADO</b><br>Amarelo como alerta de sintoma, faixa zebrada na tela de sintoma, SAMU e amarelo no mesmo bloco, erro de campo em amarelo.<br><br><div style="background:#F2C200;color:#141413;padding:10px 12px;font:700 13px Inter">⚠ Atenção: dor no peito?  &nbsp; <span style="background:#C9281C;color:#fff;padding:4px 10px">SAMU</span></div><div class="stripe" style="margin-top:8px"></div></div></div>
+<div class="sub" style="margin:10px 0 0">Contraste fita x samu 3,28:1 · matizes 48° x 4° · samu vs fundo 3,34:1 · onSamu 5,52:1</div>
+
+<h2>Tipografia · Anton / Barlow Condensed / Inter</h2>
+<div class="row"><div class="col ty">
+<div><span class="an" style="font-size:57px;line-height:56px">Display 57</span><small>Anton 57/56</small></div>
+<div><span class="an" style="font-size:32px">Headline 32</span><small>Anton 32/36 · 28/32 · 24/28</small></div>
+<div><span class="bc" style="font-size:26px">Title large 26 · 20 · 18</span><small>Barlow Cond. Bold/SemiBold</small></div>
+<div><span style="font-size:16px;letter-spacing:.3px">Body large 16/24 · medium 14/20 · small 12/16</span><small>Inter Regular</small></div>
+<div><span style="font:600 14px Inter;letter-spacing:.1px">Label large 14 · medium 12 · small 11</span><small>Inter SemiBold/Medium</small></div>
+</div><div class="col ty">
+<div><span class="bc" style="font-size:64px;line-height:56px;color:#F2C200">6.100</span><small>NumberHero 64 tnum</small></div>
+<div><span class="bc" style="font-size:40px;line-height:40px">48:30</span><small>NumberLarge 40 · SetValue 26</small></div>
+<div><span class="lab">Eyebrow · caixa alta 10/14 · 1,8 sp</span><small>Inter SemiBold</small></div>
+<div><span style="font:500 12px Inter;color:#BDB9AB">Fontes: 7 arquivos, 626.000 B (≈ 611 KB) · OFL 1.1</span></div>
+</div></div>
+
+<h2>Componentes</h2>
+<div class="row" style="gap:36px">
+<div style="display:flex;flex-direction:column;gap:18px">
+<div class="cta"><div class="k">Superior B em andamento</div><div class="t">Continuar<br>treino</div><div class="l">B</div><div class="s">Remada sentada · série 2 de 3</div></div>
+<div class="nx"><div class="e">Próximo treino</div><div class="t">Inferior A · Qui</div><div class="st"><span><b>4</b>exercícios</span><span><b>50</b>min</span><span><b>12</b>séries</span></div></div>
+<div class="ai"><div class="k">SUGESTÃO DE TREINO · IA</div><div class="t">Sugestão de treino gerada por IA</div><div class="s">De caráter geral. Toque para começar.</div><div class="go">→</div></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:18px">
+<div style="width:360px"><div class="lab" style="margin-bottom:6px">Último registro · exemplo</div><span class="big">6.100<small> KG</small></span></div>
+<div class="timer"><div class="lab" style="color:#D7EFE3">Descanso</div><div class="n">1:12</div><div class="a"><span>−15 s</span><span>+15 s</span><span>Pular</span></div></div>
+<div style="display:flex;gap:8px;width:360px"><div class="chip">Fácil</div><div class="chip on">✓ Ok</div><div class="chip">Difícil</div></div>
+<div style="display:flex;gap:14px;align-items:center"><span class="samu"><svg class="ph" viewBox="0 0 24 24"><path fill="#fff" d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>SAMU 192</span><span class="badge"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M6 0L0 2v5c0 3.5 2.5 6 6 7 3.5-1 6-3.5 6-7V2z" fill="#F1EFE6"/></svg>CONSERVADOR</span></div>
+<div class="nav"><div class="on"><i></i>TREINO</div><div><i></i>HISTÓRICO</div><div><i></i>MÁQUINAS</div><div><i></i>PERFIL</div></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px;flex:1">
+<div class="lab">Faixa zebrada (VectorDrawable 1,5 KB)</div><div class="stripe"></div>
+<div class="lab">Borracha (WebP 128 px, 6,2 KB)</div><div class="rub" style="background:#141413"><svg width="100%" height="60"><rect width="100%" height="60" filter="url(#r)" opacity=".45"/></svg></div>
+<div class="lab" style="margin-top:8px">Estados</div>
+<div style="font:500 12px/18px Inter;color:#BDB9AB">Normal · Pressionado (placa #1B5E3D, etiqueta #D9AC00) · Desabilitado (38%) · Foco (anel osso 2dp)</div>
+</div></div>
+</body></html>

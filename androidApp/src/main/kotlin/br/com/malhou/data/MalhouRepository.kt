@@ -1,0 +1,454 @@
+package br.com.malhou.data
+
+import androidx.room.withTransaction
+import br.com.malhou.domain.ContentSet
+import br.com.malhou.domain.DefaultGym
+import br.com.malhou.domain.Goal
+import br.com.malhou.domain.MachineChoice
+import br.com.malhou.domain.ScreeningAnswers
+import br.com.malhou.domain.ScreeningResult
+import br.com.malhou.domain.TrainingLevel
+import br.com.malhou.domain.WorkoutExerciseRef
+import br.com.malhou.domain.WorkoutSetLog
+import br.com.malhou.domain.WorkoutStatus
+import br.com.malhou.screening.ScreeningPolicy
+import br.com.malhou.workout.SetCheck
+import br.com.malhou.workout.SetProblem
+import br.com.malhou.workout.WorkoutEvent
+import br.com.malhou.workout.WorkoutRules
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.datetime.LocalDate
+import kotlinx.serialization.json.Json
+import java.time.ZoneId
+import java.util.UUID
+
+enum class BirthDateSave {
+    SAVED,
+    UNCHANGED,
+    REJECTED_FUTURE,
+    REJECTED_DIFFERENT,
+}
+
+data class GateState(
+    val selectorConfirmed: Boolean,
+    val birthDateIso: String?,
+    val goal: Goal,
+    val level: TrainingLevel,
+    val frequencyPerWeek: Int? = null,
+    val termsAccepted: Boolean = false,
+    val healthConsentAccepted: Boolean = false,
+    val displayName: String? = null,
+    val firstLogWarningSeen: Boolean = false,
+    val aiPrefsSet: Boolean = false,
+    val latestScreening: ScreeningResult?,
+    val today: LocalDate,
+) {
+    val ageYears: Int?
+        get() = birthDateIso?.let { ScreeningPolicy.ageYears(LocalDate.parse(it), today) }
+}
+
+class MalhouRepository(
+    private val db: MalhouDatabase,
+    val content: ContentSet,
+    private val ids: () -> String = { UUID.randomUUID().toString() },
+    private val now: () -> Long = System::currentTimeMillis,
+) {
+    val catalog = Catalog(content)
+    private val json = Json { encodeDefaults = true }
+
+    private val profileDao = db.profileDao()
+    private val gymDao = db.gymDao()
+    private val choiceDao = db.machineChoiceDao()
+    private val flagDao = db.flagDao()
+    private val screeningDao = db.screeningDao()
+    private val workoutDao = db.workoutDao()
+    private val exerciseDao = db.workoutExerciseDao()
+    private val setDao = db.workoutSetDao()
+
+    suspend fun ensureSeeded(gymName: String) {
+        profileDao.insert(ProfileEntity())
+        gymDao.upsert(GymEntity(DefaultGym.ID, gymName))
+    }
+
+    fun observeGate(): Flow<GateState> =
+        combine(
+            profileDao.observe(),
+            flagDao.observeAll(),
+            screeningDao.observeLatest(),
+        ) { profile, flags, screening ->
+            toGate(profile, flags, screening)
+        }
+
+    suspend fun snapshot(): GateState =
+        toGate(
+            profile = profileDao.get(),
+            flags = flagDao.all(),
+            screening = screeningDao.latest(),
+        )
+
+    fun observeChoices(): Flow<List<MachineChoice>> =
+        choiceDao.observeAll().map { rows ->
+            rows.map { MachineChoice(it.machineId, it.hasMachine, it.updatedAtEpochMs) }
+        }
+
+    fun observeOwned(): Flow<Set<String>> =
+        choiceDao.observeAll().map { rows ->
+            rows.filter { it.hasMachine }.map { it.machineId }.toSet()
+        }
+
+    suspend fun setChoice(
+        machineId: String,
+        hasMachine: Boolean,
+    ) {
+        choiceDao.upsert(MachineChoiceEntity(machineId, hasMachine, now()))
+    }
+
+    suspend fun clearChoice(machineId: String) {
+        choiceDao.delete(machineId)
+    }
+
+    suspend fun markUndecidedAbsent(machineIds: List<String>) {
+        val decided = choiceDao.all().map { it.machineId }.toSet()
+        val stamp = now()
+        machineIds.filter { it !in decided }.forEach { id ->
+            choiceDao.upsert(MachineChoiceEntity(id, false, stamp))
+        }
+    }
+
+    suspend fun confirmSelector() {
+        flagDao.upsert(AppFlagEntity(FLAG_SELECTOR, "true"))
+    }
+
+    suspend fun saveBirthDate(iso: String): BirthDateSave {
+        val date = LocalDate.parse(iso)
+        if (!ScreeningPolicy.isUsableBirthDate(date, today())) return BirthDateSave.REJECTED_FUTURE
+        val current = profileDao.get()?.birthDateIso
+        if (current == null) {
+            profileDao.setBirthDateIfAbsent(iso)
+            return BirthDateSave.SAVED
+        }
+        return if (current == iso) BirthDateSave.UNCHANGED else BirthDateSave.REJECTED_DIFFERENT
+    }
+
+    suspend fun updateGoalLevel(
+        goal: Goal,
+        level: TrainingLevel,
+    ) {
+        profileDao.updateGoalLevel(goal.stored(), level.stored())
+    }
+
+    suspend fun acceptTerms() {
+        flagDao.upsert(AppFlagEntity(FLAG_TERMS, "${ScreeningPolicy.TERMS_VERSION}|${now()}"))
+    }
+
+    suspend fun acceptHealthConsent() {
+        flagDao.upsert(AppFlagEntity(FLAG_HEALTH, "${ScreeningPolicy.HEALTH_CONSENT_VERSION}|${now()}"))
+    }
+
+    suspend fun rememberDisplayName(name: String) {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty()) return
+        flagDao.upsert(AppFlagEntity(FLAG_NAME, trimmed))
+    }
+
+    suspend fun acknowledgeFirstLogWarning() {
+        flagDao.upsert(AppFlagEntity(FLAG_FIRST_LOG, "true"))
+    }
+
+    suspend fun saveAiPrefs(
+        goal: Goal,
+        level: TrainingLevel,
+        frequencyPerWeek: Int,
+    ) {
+        profileDao.updateGoalLevel(goal.stored(), level.stored())
+        flagDao.upsert(AppFlagEntity(FLAG_FREQUENCY, frequencyPerWeek.toString()))
+        flagDao.upsert(AppFlagEntity(FLAG_AI_PREFS, "true"))
+    }
+
+    suspend fun appendScreening(
+        answers: ScreeningAnswers,
+        termoAccepted: Boolean,
+        typedName: String?,
+    ): ScreeningResult {
+        val profile = profileDao.get() ?: error("perfil ausente")
+        val birth = profile.birthDateIso ?: error("data de nascimento ausente")
+        val today = today()
+        val assessment =
+            ScreeningPolicy.assess(
+                birthDate = LocalDate.parse(birth),
+                today = today,
+                answers = answers,
+                level = profile.level.toLevel(),
+                termoAccepted = termoAccepted,
+                termoTypedName = typedName,
+            )
+        check(!assessment.blockedMinor)
+        if (assessment.requiresTermo) {
+            check(termoAccepted && ScreeningPolicy.isAcceptableTypedName(typedName.orEmpty()))
+        }
+        val storedBirth = screeningDao.oldestBirthDate()
+        check(storedBirth == null || storedBirth == birth)
+        val keepTermo = assessment.requiresTermo && termoAccepted
+        val record =
+            ScreeningResult(
+                id = ids(),
+                createdAtEpochMs = now(),
+                birthDateIso = birth,
+                ageYears = assessment.ageYears,
+                answers = answers,
+                anyYes = assessment.anyYes,
+                requiresTermo = assessment.requiresTermo,
+                termoAccepted = keepTermo,
+                termoVersion = if (keepTermo) ScreeningPolicy.TERMO_VERSION else null,
+                termoText = if (keepTermo) ScreeningPolicy.termoText else null,
+                termoTypedName = if (keepTermo) typedName?.trim() else null,
+                validUntilIso = assessment.validUntil.toString(),
+            )
+        screeningDao.insert(record.toEntity())
+        if (keepTermo) {
+            flagDao.upsert(AppFlagEntity(FLAG_NAME, typedName!!.trim()))
+        }
+        return record
+    }
+
+    suspend fun startOrResumeWorkout(): String {
+        workoutDao.active()?.let { return it.id }
+        val id = ids()
+        workoutDao.insert(
+            WorkoutEntity(
+                id = id,
+                gymId = DefaultGym.ID,
+                startedAtEpochMs = now(),
+                endedAtEpochMs = null,
+                status = WorkoutStatus.ACTIVE.stored(),
+            ),
+        )
+        return id
+    }
+
+    suspend fun exerciseCount(workoutId: String): Int = exerciseDao.count(workoutId)
+
+    fun observeExercises(workoutId: String): Flow<List<WorkoutExerciseRef>> =
+        exerciseDao.observe(workoutId).map { rows ->
+            rows.map { WorkoutExerciseRef(it.workoutId, it.exerciseId, it.exerciseName, it.orderIndex) }
+        }
+
+    fun observeSets(workoutId: String): Flow<List<WorkoutSetLog>> =
+        setDao.observe(workoutId).map { rows -> rows.map { it.toDomain() } }
+
+    fun observeHistory(): Flow<List<HistoryProjection>> = workoutDao.observeHistory()
+
+    suspend fun addExercises(
+        workoutId: String,
+        exerciseIds: List<String>,
+    ) {
+        db.withTransaction {
+            val workout = workoutDao.get(workoutId) ?: return@withTransaction
+            if (!WorkoutRules.canMutate(workout.status.toStatus())) return@withTransaction
+            var order = exerciseDao.maxOrder(workoutId)
+            exerciseIds.distinct().forEach { exerciseId ->
+                if (exerciseDao.get(workoutId, exerciseId) != null) return@forEach
+                val exercise = catalog.exercisesById[exerciseId] ?: return@forEach
+                order += 1
+                exerciseDao.insert(
+                    WorkoutExerciseEntity(
+                        workoutId = workoutId,
+                        exerciseId = exerciseId,
+                        exerciseName = exercise.nomePt,
+                        orderIndex = order,
+                    ),
+                )
+            }
+        }
+    }
+
+    suspend fun removeExercise(
+        workoutId: String,
+        exerciseId: String,
+    ) {
+        db.withTransaction {
+            val workout = workoutDao.get(workoutId) ?: return@withTransaction
+            if (!WorkoutRules.canMutate(workout.status.toStatus())) return@withTransaction
+            setDao.deleteForExercise(workoutId, exerciseId)
+            exerciseDao.delete(workoutId, exerciseId)
+        }
+    }
+
+    suspend fun logSet(
+        workoutId: String,
+        exerciseId: String,
+        reps: Int,
+        loadKg: Double?,
+    ): SetCheck {
+        return db.withTransaction {
+            val workout = workoutDao.get(workoutId) ?: return@withTransaction SetCheck.Invalid(SetProblem.CLOSED)
+            if (!WorkoutRules.canMutate(workout.status.toStatus())) {
+                return@withTransaction SetCheck.Invalid(SetProblem.CLOSED)
+            }
+            val check = WorkoutRules.checkSet(reps, loadKg)
+            if (check !is SetCheck.Valid) return@withTransaction check
+            val ref =
+                exerciseDao.get(workoutId, exerciseId)
+                    ?: return@withTransaction SetCheck.Invalid(SetProblem.CLOSED)
+            val number = setDao.maxSetNumber(workoutId, exerciseId) + 1
+            setDao.insert(
+                WorkoutSetEntity(
+                    id = ids(),
+                    workoutId = workoutId,
+                    exerciseId = exerciseId,
+                    exerciseName = ref.exerciseName,
+                    orderIndex = ref.orderIndex,
+                    setNumber = number,
+                    reps = reps,
+                    loadKg = loadKg,
+                    loggedAtEpochMs = now(),
+                ),
+            )
+            check
+        }
+    }
+
+    suspend fun finish(workoutId: String) = close(workoutId, WorkoutEvent.FINISH)
+
+    suspend fun stopForSymptoms(workoutId: String) = close(workoutId, WorkoutEvent.STOP_SYMPTOMS)
+
+    private suspend fun close(
+        workoutId: String,
+        event: WorkoutEvent,
+    ) {
+        val workout = workoutDao.get(workoutId) ?: return
+        val next = WorkoutRules.transition(workout.status.toStatus(), event) ?: return
+        workoutDao.close(workoutId, next.stored(), now())
+    }
+
+    private fun toGate(
+        profile: ProfileEntity?,
+        flags: List<AppFlagEntity>,
+        screening: ScreeningEntity?,
+    ): GateState {
+        val stored = profile ?: ProfileEntity()
+        val byKey = flags.associate { it.key to it.value }
+        val terms = byKey[FLAG_TERMS]
+        val health = byKey[FLAG_HEALTH]
+        return GateState(
+            selectorConfirmed = byKey[FLAG_SELECTOR] == "true",
+            birthDateIso = stored.birthDateIso,
+            goal = stored.goal.toGoal(),
+            level = stored.level.toLevel(),
+            frequencyPerWeek = byKey[FLAG_FREQUENCY]?.toIntOrNull(),
+            termsAccepted = terms?.substringBefore('|') == ScreeningPolicy.TERMS_VERSION,
+            healthConsentAccepted = health?.substringBefore('|') == ScreeningPolicy.HEALTH_CONSENT_VERSION,
+            displayName = byKey[FLAG_NAME]?.takeIf { it.isNotBlank() },
+            firstLogWarningSeen = byKey[FLAG_FIRST_LOG] == "true",
+            aiPrefsSet = byKey[FLAG_AI_PREFS] == "true",
+            latestScreening = screening?.toDomain(),
+            today = today(),
+        )
+    }
+
+    private fun today(): LocalDate {
+        val date = java.time.LocalDate.now(ZoneId.systemDefault())
+        return LocalDate(date.year, date.monthValue, date.dayOfMonth)
+    }
+
+    private fun ScreeningEntity.toDomain(): ScreeningResult =
+        ScreeningResult(
+            id = id,
+            createdAtEpochMs = createdAtEpochMs,
+            birthDateIso = birthDateIso,
+            ageYears = ageYears,
+            answers = json.decodeFromString(ScreeningAnswers.serializer(), answersJson),
+            anyYes = anyYes,
+            requiresTermo = requiresTermo,
+            termoAccepted = termoAccepted,
+            termoVersion = termoVersion,
+            termoText = termoText,
+            termoTypedName = termoTypedName,
+            validUntilIso = validUntilIso,
+        )
+
+    private fun ScreeningResult.toEntity(): ScreeningEntity =
+        ScreeningEntity(
+            id = id,
+            createdAtEpochMs = createdAtEpochMs,
+            birthDateIso = birthDateIso,
+            ageYears = ageYears,
+            answersJson = json.encodeToString(ScreeningAnswers.serializer(), answers),
+            anyYes = anyYes,
+            requiresTermo = requiresTermo,
+            termoAccepted = termoAccepted,
+            termoVersion = termoVersion,
+            termoText = termoText,
+            termoTypedName = termoTypedName,
+            validUntilIso = validUntilIso,
+        )
+
+    private fun WorkoutSetEntity.toDomain(): WorkoutSetLog =
+        WorkoutSetLog(
+            id = id,
+            workoutId = workoutId,
+            exerciseId = exerciseId,
+            exerciseName = exerciseName,
+            orderIndex = orderIndex,
+            setNumber = setNumber,
+            reps = reps,
+            loadKg = loadKg,
+            loggedAtEpochMs = loggedAtEpochMs,
+        )
+
+    private companion object {
+        const val FLAG_SELECTOR = "selector_confirmed"
+        const val FLAG_TERMS = "terms_accepted"
+        const val FLAG_HEALTH = "health_consent"
+        const val FLAG_NAME = "display_name"
+        const val FLAG_FIRST_LOG = "first_log_warning"
+        const val FLAG_AI_PREFS = "ai_prefs_set"
+        const val FLAG_FREQUENCY = "frequency_per_week"
+    }
+}
+
+internal fun Goal.stored(): String =
+    when (this) {
+        Goal.HIPERTROFIA -> "hipertrofia"
+        Goal.FORCA -> "forca"
+        Goal.EMAGRECIMENTO -> "emagrecimento"
+        Goal.SAUDE -> "saude"
+    }
+
+internal fun TrainingLevel.stored(): String =
+    when (this) {
+        TrainingLevel.INICIANTE -> "iniciante"
+        TrainingLevel.INTERMEDIARIO -> "intermediario"
+        TrainingLevel.AVANCADO -> "avancado"
+    }
+
+internal fun WorkoutStatus.stored(): String =
+    when (this) {
+        WorkoutStatus.ACTIVE -> "active"
+        WorkoutStatus.FINISHED -> "finished"
+        WorkoutStatus.STOPPED_SYMPTOMS -> "stopped_symptoms"
+    }
+
+internal fun String.toGoal(): Goal =
+    when (this) {
+        "hipertrofia" -> Goal.HIPERTROFIA
+        "forca" -> Goal.FORCA
+        "emagrecimento" -> Goal.EMAGRECIMENTO
+        else -> Goal.SAUDE
+    }
+
+internal fun String.toLevel(): TrainingLevel =
+    when (this) {
+        "intermediario" -> TrainingLevel.INTERMEDIARIO
+        "avancado" -> TrainingLevel.AVANCADO
+        else -> TrainingLevel.INICIANTE
+    }
+
+internal fun String.toStatus(): WorkoutStatus =
+    when (this) {
+        "finished" -> WorkoutStatus.FINISHED
+        "stopped_symptoms" -> WorkoutStatus.STOPPED_SYMPTOMS
+        else -> WorkoutStatus.ACTIVE
+    }

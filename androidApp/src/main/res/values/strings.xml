@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Malhou</string>
+    <string name="gym_name">Minha academia</string>
+
+    <string name="selector_title">Máquinas da sua academia</string>
+    <string name="selector_subtitle">Arraste para a direita se você tem. Para a esquerda se não tem.</string>
+    <string name="progress_count">%1$d de %2$d</string>
+    <string name="tenho">Tenho</string>
+    <string name="nao_tenho">Não tenho</string>
+    <string name="desfazer">Desfazer</string>
+    <string name="ver_lista">Ver lista</string>
+    <string name="selector_done">Todas as máquinas foram marcadas.</string>
+    <string name="illustration_cd">Ilustração genérica da máquina</string>
+
+    <string name="review_title">Suas máquinas</string>
+    <string name="review_summary">Tenho %1$d · Não tenho %2$d · Falta %3$d</string>
+    <string name="marcar_restante">Marcar o restante como não tenho</string>
+    <string name="concluir">Concluir</string>
+    <string name="confirm_rest_title">Marcar o restante?</string>
+    <string name="confirm_rest_body">O que ainda não foi marcado entra como não tenho. Dá para mudar depois na lista.</string>
+    <string name="confirmar">Confirmar</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="back">Voltar</string>
+
+    <string name="birth_title">Qual é a sua data de nascimento?</string>
+    <string name="birth_body">A data fica só neste aparelho e não pode ser alterada. Ela não é enviada para análise nem para registro de uso.</string>
+    <string name="birth_locked">Data salva neste aparelho. Ela não pode ser alterada.</string>
+    <string name="birth_field">Data de nascimento</string>
+    <string name="birth_placeholder">dd/mm/aaaa</string>
+    <string name="birth_future">Escolha uma data que já passou.</string>
+    <string name="birth_invalid">Essa data não existe.</string>
+    <string name="continuar">Continuar</string>
+
+    <string name="blocked_title">Não é possível continuar</string>
+    <string name="blocked_body">Com a data informada, o Malhou não pode seguir. A data permanece neste aparelho e não pode ser alterada. Nada foi conferido com um documento.</string>
+
+    <string name="terms_title">Antes de começar</string>
+    <string name="terms_body">Para usar o app, leia e aceite. O Malhou guarda o treino neste aparelho. A sugestão de treino, quando você pedir, é um rascunho informativo e não substitui uma avaliação de saúde. A data de nascimento fica só neste aparelho.</string>
+    <string name="terms_check">Li e aceito os Termos de Uso e a nota de privacidade.</string>
+
+    <string name="health_title">Dados de saúde</string>
+    <string name="health_body">As próximas perguntas tratam da sua saúde. Pela Lei Geral de Proteção de Dados, artigo 11, inciso I, esses dados só podem ser usados com o seu consentimento específico e destacado. Ficam neste aparelho: as respostas, a data e a hora deste aceite, e a versão deste texto. A data de nascimento não entra neste registro e não é enviada para análise nem para registro de uso. Versão consent-saude-1.</string>
+    <string name="health_check">Consinto o uso destes dados de saúde neste aparelho, para a sugestão de treino.</string>
+
+    <string name="ai_prefs_title">Para a sugestão</string>
+    <string name="ai_prefs_body">Objetivo, nível e frequência só entram quando você pede a sugestão de treino.</string>
+    <string name="frequency_label">Vezes por semana</string>
+    <string name="frequency_value">%1$d vezes</string>
+
+    <string name="parq_pending">Responda as 7 perguntas</string>
+    <string name="parq_samu_body">Essa resposta pede atenção agora. Se há dor no peito, tontura ou mal-estar, pare e ligue para o SAMU 192. Você pode continuar o questionário depois.</string>
+    <string name="parq_samu_continue">Continuar o questionário</string>
+    <string name="extras_title">Perguntas adicionais</string>
+    <string name="extras_body">Estas três perguntas vêm depois do questionário da lei. Nenhuma resposta vem marcada.</string>
+    <string name="sim">Sim</string>
+    <string name="nao">Não</string>
+
+    <string name="termo_title">Termo de responsabilidade</string>
+    <string name="termo_check">Li e aceito o termo</string>
+    <string name="termo_name">Seu nome</string>
+    <string name="termo_name_error">Escreva seu nome para aceitar.</string>
+    <string name="termo_accept">Aceitar e continuar</string>
+
+    <string name="home_heading">Vamos treinar?</string>
+    <string name="home_kicker_free">Treino livre</string>
+    <string name="home_kicker_active">Em andamento</string>
+    <string name="home_register">Registrar\ntreino</string>
+    <string name="home_continue">Continuar\ntreino</string>
+    <string name="home_sets_unit">séries</string>
+    <string name="home_log">Registrar treino</string>
+    <string name="licenses_title">Licenças de código aberto</string>
+    <string name="licenses_open">Fontes Anton, Barlow Condensed e Inter</string>
+    <string name="home_log_sub">Gratuito. Séries, repetições e carga.</string>
+    <string name="home_last">Último registro</string>
+    <string name="home_suggest">Sugestão de treino</string>
+    <string name="home_suggest_sub">Rascunho com as máquinas da sua academia. Marque as máquinas quando quiser liberar.</string>
+    <string name="home_suggest_cta">Pedir sugestão</string>
+    <string name="nav_train">Treino</string>
+    <string name="nav_history">Histórico</string>
+    <string name="nav_machines">Máquinas</string>
+    <string name="nav_profile">Perfil</string>
+    <string name="samu_chip">SAMU 192</string>
+    <string name="safety_title">Antes de registrar</string>
+    <string name="safety_body">O registro manual não passa pelo questionário de saúde. Pare na hora se sentir dor no peito, tontura, falta de ar ou mal-estar, e ligue para o SAMU 192. O botão SAMU 192 fica no topo durante o treino.</string>
+    <string name="safety_ack">Entendi e quero registrar</string>
+    <string name="rest_label">Descanso</string>
+    <string name="rest_minus">−15 s</string>
+    <string name="rest_plus">+15 s</string>
+    <string name="rest_skip">Pular</string>
+    <string name="badge_conservative">Conservador</string>
+    <string name="conservative_note">Cargas e volume mais leves, sem ir até a falha, com progressão gradual.</string>
+    <string name="home_suggest_off">Indisponível para a sua idade. O registro manual continua livre.</string>
+    <string name="home_machines">Máquinas</string>
+    <string name="home_history">Histórico</string>
+    <string name="home_profile">Objetivo e nível</string>
+    <string name="machines_marked">%1$d com você</string>
+    <string name="age70_note">A partir dos 70 anos, a sugestão de treino fica desligada. O registro manual continua livre.</string>
+
+    <string name="profile_title">Objetivo e nível</string>
+    <string name="profile_birth">Data de nascimento</string>
+    <string name="profile_goal">Objetivo</string>
+    <string name="profile_level">Nível</string>
+    <string name="profile_conservative">Perfil conservador</string>
+    <string name="profile_normal">Perfil padrão</string>
+    <string name="profile_beginner_note">Quem está começando fica no perfil conservador, mesmo com todas as respostas não.</string>
+    <string name="goal_hipertrofia">Hipertrofia</string>
+    <string name="goal_forca">Força</string>
+    <string name="goal_emagrecimento">Emagrecimento</string>
+    <string name="goal_saude">Saúde</string>
+    <string name="level_iniciante">Iniciante</string>
+    <string name="level_intermediario">Intermediário</string>
+    <string name="level_avancado">Avançado</string>
+
+    <string name="picker_title">Escolher exercícios</string>
+    <string name="picker_search">Buscar exercício</string>
+    <string name="picker_empty">Nenhum exercício com as máquinas marcadas.</string>
+    <string name="picker_add">Adicionar (%1$d)</string>
+    <string name="selecionado">Selecionado</string>
+    <string name="falta_decidir">Falta decidir</string>
+
+    <string name="active_title">Treino em andamento</string>
+    <string name="symptom_button">Dor no peito ou tontura</string>
+    <string name="finish_workout">Encerrar treino</string>
+    <string name="add_exercise">Adicionar exercício</string>
+    <string name="reps">Repetições</string>
+    <string name="load">Carga (kg), se houver</string>
+    <string name="save_set">Salvar série</string>
+    <string name="set_reps">%1$d · %2$d reps</string>
+    <string name="set_reps_load">%1$d · %2$d reps · %3$s kg</string>
+    <string name="remove_exercise">Remover</string>
+    <string name="reps_error">Informe as repetições.</string>
+    <string name="load_error">Carga inválida.</string>
+    <string name="closed_error">Este treino já foi encerrado.</string>
+    <string name="active_empty">Adicione um exercício para registrar a série.</string>
+
+    <string name="history_title">Histórico</string>
+    <string name="history_empty">Nenhum treino registrado.</string>
+    <string name="history_sets">%1$d séries · %2$d exercícios</string>
+    <string name="status_active">Em andamento</string>
+    <string name="status_finished">Concluído</string>
+    <string name="status_stopped">Interrompido</string>
+
+    <string name="samu_title">Pare e peça ajuda</string>
+    <string name="samu_body">Se há dor no peito, tontura, falta de ar ou mal-estar, pare agora e ligue para o SAMU.</string>
+    <string name="samu_number">192</string>
+    <string name="samu_call">Ligar 192</string>
+    <string name="samu_home">Ir para o início</string>
+
+    <string name="suggestion_title">Sugestão de treino</string>
+    <string name="suggestion_banner">Rascunho das regras. O conteúdo ainda não tem assinatura. Não é a sugestão final.</string>
+    <string name="suggestion_empty">Com as máquinas marcadas, as regras não fecharam um exercício para este objetivo.</string>
+    <string name="suggestion_gaps">Sem exercício compatível para: %1$s</string>
+    <string name="suggestion_sub">No lugar de %1$s</string>
+    <string name="suggestion_dose">%1$d–%2$d séries · %3$d–%4$d reps · RIR ≥ %5$d · descanso %6$d–%7$d s</string>
+    <string name="content_version">Conteúdo %1$s</string>
+    <string name="recommended_sets">Séries sugeridas: %1$d</string>
+</resources>
