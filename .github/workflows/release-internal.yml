@@ -5,6 +5,8 @@ on:
   push:
     tags:
       - "v*"
+    branches:
+      - cursor/treino-mvp-foundation-d447
 
 permissions:
   contents: read
