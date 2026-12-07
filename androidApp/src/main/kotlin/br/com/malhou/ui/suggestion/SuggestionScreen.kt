@@ -30,11 +30,10 @@ fun SuggestionScreen(
     workout: CandidateWorkout?,
     exerciseNames: Map<String, String>,
     onBack: () -> Unit,
-    onSamu: () -> Unit,
 ) {
     Scaffold(
         topBar = {
-            MalhouTopBar(stringResource(R.string.suggestion_title), onBack = onBack, onSamu = onSamu)
+            MalhouTopBar(stringResource(R.string.suggestion_title), onBack = onBack)
         },
     ) { padding ->
         if (workout == null) {

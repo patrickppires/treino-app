@@ -30,7 +30,6 @@ import br.com.malhou.ui.workout.HistoryRowUi
 import br.com.malhou.ui.workout.HistoryScreen
 import br.com.malhou.ui.workout.PickerRow
 import br.com.malhou.ui.workout.PickerScreen
-import br.com.malhou.ui.workout.SamuScreen
 
 class GalleryActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {
@@ -76,7 +75,7 @@ class GalleryActivity : ComponentActivity() {
                             onConfirm = {},
                             onBack = {},
                         )
-                    "birth" -> BirthDateScreen(existingIso = null, errorFuture = false, onConfirm = {}, onSamu = {})
+                    "birth" -> BirthDateScreen(existingIso = null, errorFuture = false, onConfirm = {})
                     "parq" ->
                         ParqFormScreen(
                             answers = listOf(null, null, null, null, null, null, null),
@@ -85,7 +84,6 @@ class GalleryActivity : ComponentActivity() {
                             onDismissSamu = {},
                             onContinue = {},
                             onBack = {},
-                            onSamu = {},
                         )
                     "termo" ->
                         TermoScreen(
@@ -96,9 +94,8 @@ class GalleryActivity : ComponentActivity() {
                             onChecked = {},
                             onAccept = {},
                             onBack = {},
-                            onSamu = {},
                         )
-                    "blocked" -> BlockedScreen(onSamu = {})
+                    "blocked" -> BlockedScreen()
                     "picker" ->
                         PickerScreen(
                             rows =
@@ -108,7 +105,6 @@ class GalleryActivity : ComponentActivity() {
                                 },
                             onPick = {},
                             onBack = {},
-                            onSamu = {},
                         )
                     "active" ->
                         ActiveWorkoutScreen(
@@ -134,7 +130,6 @@ class GalleryActivity : ComponentActivity() {
                             onOpen = {},
                             onBack = {},
                         )
-                    "samu" -> SamuScreen({}, {})
                     "suggestion" -> {
                         val owned = machines.map { it.id }.toSet()
                         val workout =
@@ -146,7 +141,7 @@ class GalleryActivity : ComponentActivity() {
                                     TrainingProfile.CONSERVADOR,
                                 ),
                             )
-                        SuggestionScreen(workout, repo.catalog.exercisesById.mapValues { it.value.nomePt }, {}, {})
+                        SuggestionScreen(workout, repo.catalog.exercisesById.mapValues { it.value.nomePt }, {})
                     }
                     else ->
                         HomeScreen(
@@ -158,7 +153,6 @@ class GalleryActivity : ComponentActivity() {
                             onLog = {},
                             onContinue = {},
                             onSuggest = {},
-                            onSamu = {},
                             onTab = {},
                         )
                 }

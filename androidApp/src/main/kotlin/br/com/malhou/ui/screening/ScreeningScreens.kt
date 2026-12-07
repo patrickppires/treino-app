@@ -51,12 +51,11 @@ fun BirthDateScreen(
     existingIso: String?,
     errorFuture: Boolean,
     onConfirm: (String) -> Unit,
-    onSamu: () -> Unit,
 ) {
     var text by remember(existingIso) { mutableStateOf(existingIso?.let(::isoToBirthInput).orEmpty()) }
     val locked = existingIso != null
     val iso = birthInputToIso(text)
-    Scaffold(topBar = { MalhouTopBar(title = "", onSamu = onSamu) }) { padding ->
+    Scaffold(topBar = { MalhouTopBar(title = "") }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -96,10 +95,7 @@ fun BirthDateScreen(
 }
 
 @Composable
-fun TermsScreen(
-    onAccept: () -> Unit,
-    onSamu: () -> Unit,
-) {
+fun TermsScreen(onAccept: () -> Unit) {
     var checked by remember { mutableStateOf(false) }
     ConsentColumn(
         title = stringResource(R.string.terms_title),
@@ -109,7 +105,6 @@ fun TermsScreen(
         onChecked = { checked = it },
         enabled = checked,
         onContinue = onAccept,
-        onSamu = onSamu,
     )
 }
 
@@ -117,7 +112,6 @@ fun TermsScreen(
 fun HealthConsentScreen(
     onAccept: () -> Unit,
     onBack: () -> Unit,
-    onSamu: () -> Unit,
 ) {
     var checked by remember { mutableStateOf(false) }
     ConsentColumn(
@@ -129,7 +123,6 @@ fun HealthConsentScreen(
         enabled = checked,
         onContinue = onAccept,
         onBack = onBack,
-        onSamu = onSamu,
     )
 }
 
@@ -137,12 +130,11 @@ fun HealthConsentScreen(
 fun AiPrefsScreen(
     onSave: (Goal, TrainingLevel, Int) -> Unit,
     onBack: () -> Unit,
-    onSamu: () -> Unit,
 ) {
     var goal by remember { mutableStateOf<Goal?>(null) }
     var level by remember { mutableStateOf<TrainingLevel?>(null) }
     var frequency by remember { mutableStateOf<Int?>(null) }
-    Scaffold(topBar = { MalhouTopBar(stringResource(R.string.ai_prefs_title), onBack, onSamu) }) { padding ->
+    Scaffold(topBar = { MalhouTopBar(stringResource(R.string.ai_prefs_title), onBack) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -177,7 +169,6 @@ fun ParqFormScreen(
     onDismissSamu: () -> Unit,
     onContinue: () -> Unit,
     onBack: () -> Unit,
-    onSamu: () -> Unit,
 ) {
     val context = LocalContext.current
     val complete = answers.none { it == null }
@@ -214,7 +205,6 @@ fun ParqFormScreen(
         continueEnabled = complete,
         onContinue = onContinue,
         onBack = onBack,
-        onSamu = onSamu,
     )
 }
 
@@ -224,7 +214,6 @@ fun ExtraQuestionsScreen(
     onAnswer: (Int, Boolean) -> Unit,
     onContinue: () -> Unit,
     onBack: () -> Unit,
-    onSamu: () -> Unit,
 ) {
     val complete = answers.none { it == null }
     QuestionList(
@@ -237,7 +226,6 @@ fun ExtraQuestionsScreen(
         continueEnabled = complete,
         onContinue = onContinue,
         onBack = onBack,
-        onSamu = onSamu,
     )
 }
 
@@ -250,10 +238,9 @@ fun TermoScreen(
     onChecked: (Boolean) -> Unit,
     onAccept: () -> Unit,
     onBack: () -> Unit,
-    onSamu: () -> Unit,
 ) {
     val ready = checked && ScreeningPolicy.isAcceptableTypedName(name)
-    Scaffold(topBar = { MalhouTopBar(stringResource(R.string.termo_title), onBack, onSamu) }) { padding ->
+    Scaffold(topBar = { MalhouTopBar(stringResource(R.string.termo_title), onBack) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -293,7 +280,7 @@ fun TermoScreen(
 }
 
 @Composable
-fun BlockedScreen(onSamu: () -> Unit) {
+fun BlockedScreen() {
     Column(
         Modifier
             .fillMaxSize()
@@ -301,7 +288,6 @@ fun BlockedScreen(onSamu: () -> Unit) {
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-        SamuButton(onClick = onSamu)
         Column(verticalArrangement = Arrangement.Center, modifier = Modifier.weight(1f)) {
             Text(stringResource(R.string.blocked_title), style = MaterialTheme.typography.headlineMedium)
             Text(
@@ -322,10 +308,9 @@ private fun ConsentColumn(
     onChecked: (Boolean) -> Unit,
     enabled: Boolean,
     onContinue: () -> Unit,
-    onSamu: () -> Unit,
     onBack: (() -> Unit)? = null,
 ) {
-    Scaffold(topBar = { MalhouTopBar(title, onBack, onSamu) }) { padding ->
+    Scaffold(topBar = { MalhouTopBar(title, onBack) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -379,9 +364,8 @@ private fun QuestionList(
     continueEnabled: Boolean,
     onContinue: () -> Unit,
     onBack: () -> Unit,
-    onSamu: () -> Unit,
 ) {
-    Scaffold(topBar = { MalhouTopBar(title, onBack, onSamu) }) { padding ->
+    Scaffold(topBar = { MalhouTopBar(title, onBack) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()

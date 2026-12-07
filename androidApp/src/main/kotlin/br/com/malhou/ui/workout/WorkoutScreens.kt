@@ -6,13 +6,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -31,7 +29,6 @@ import br.com.malhou.domain.WorkoutSetLog
 import br.com.malhou.domain.WorkoutStatus
 import br.com.malhou.ui.components.MalhouBottomBar
 import br.com.malhou.ui.components.MalhouTopBar
-import br.com.malhou.ui.components.SamuButton
 import br.com.malhou.ui.foldPt
 import br.com.malhou.ui.formatEpoch
 
@@ -43,7 +40,6 @@ fun PickerScreen(
     rows: List<PickerRow>,
     onPick: (String) -> Unit,
     onBack: () -> Unit,
-    onSamu: () -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
     val folded = query.foldPt()
@@ -54,7 +50,7 @@ fun PickerScreen(
         }
     Scaffold(
         topBar = {
-            MalhouTopBar(stringResource(R.string.picker_title), onBack = onBack, onSamu = onSamu)
+            MalhouTopBar(stringResource(R.string.picker_title), onBack = onBack)
         },
     ) { padding ->
         LazyColumn(
@@ -97,11 +93,10 @@ fun HistoryScreen(
     rows: List<HistoryRowUi>,
     onOpen: (String) -> Unit,
     onBack: () -> Unit,
-    onSamu: (() -> Unit)? = null,
     onTab: ((String) -> Unit)? = null,
 ) {
     Scaffold(
-        topBar = { MalhouTopBar(stringResource(R.string.history_title), onBack = onBack, onSamu = onSamu) },
+        topBar = { MalhouTopBar(stringResource(R.string.history_title), onBack = onBack) },
         bottomBar = { if (onTab != null) MalhouBottomBar("history", onTab) },
     ) { padding ->
         if (rows.isEmpty()) {
@@ -162,24 +157,6 @@ fun HistoryDetailScreen(
                     logged.forEach { SetLine(it) }
                 }
             }
-        }
-    }
-}
-
-@Composable
-fun SamuScreen(
-    onCall: () -> Unit,
-    onHome: () -> Unit,
-) {
-    Column(
-        Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(stringResource(R.string.samu_title), style = MaterialTheme.typography.headlineMedium)
-        Text(stringResource(R.string.samu_body), style = MaterialTheme.typography.bodyLarge)
-        SamuButton(onClick = onCall, large = true, modifier = Modifier.fillMaxWidth())
-        OutlinedButton(onClick = onHome, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.samu_home))
         }
     }
 }

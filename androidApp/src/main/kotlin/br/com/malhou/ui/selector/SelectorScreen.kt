@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import br.com.malhou.R
 import br.com.malhou.domain.Machine
 import br.com.malhou.ui.components.MachineArt
-import br.com.malhou.ui.components.SamuButton
 import kotlinx.coroutines.launch
 
 @Composable
@@ -53,7 +52,6 @@ fun SelectorScreen(
     onSwipe: (Machine, Boolean) -> Unit,
     onUndo: () -> Unit,
     onReview: () -> Unit,
-    onSamu: () -> Unit = {},
 ) {
     if (state == null) {
         Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.Center) {
@@ -74,7 +72,6 @@ fun SelectorScreen(
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.weight(1f),
             )
-            SamuButton(onClick = onSamu)
         }
         Text(gymName, style = MaterialTheme.typography.headlineMedium)
         Text(

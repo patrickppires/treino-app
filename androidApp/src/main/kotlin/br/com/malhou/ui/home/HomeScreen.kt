@@ -24,7 +24,6 @@ import br.com.malhou.ui.components.LastRecordCard
 import br.com.malhou.ui.components.MalhouBottomNav
 import br.com.malhou.ui.components.NavItem
 import br.com.malhou.ui.components.PlateCta
-import br.com.malhou.ui.components.SamuButton
 import br.com.malhou.ui.components.ZebraStripe
 import br.com.malhou.ui.components.rubberFloor
 import br.com.malhou.ui.formatEpoch
@@ -49,7 +48,6 @@ fun HomeScreen(
     onLog: () -> Unit,
     onContinue: (String) -> Unit,
     onSuggest: () -> Unit,
-    onSamu: () -> Unit,
     onTab: (String) -> Unit,
 ) {
     val tabs =
@@ -86,7 +84,6 @@ fun HomeScreen(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
-                SamuButton(onClick = onSamu)
             }
             if (active != null) {
                 PlateCta(

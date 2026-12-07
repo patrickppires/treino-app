@@ -80,9 +80,8 @@
     <string name="nav_history">Histórico</string>
     <string name="nav_machines">Máquinas</string>
     <string name="nav_profile">Perfil</string>
-    <string name="samu_chip">SAMU 192</string>
     <string name="safety_title">Antes de registrar</string>
-    <string name="safety_body">O registro manual não passa pelo questionário de saúde. Pare na hora se sentir dor no peito, tontura, falta de ar ou mal-estar, e ligue para o SAMU 192. O botão SAMU 192 fica no topo durante o treino.</string>
+    <string name="safety_body">O registro manual não passa pelo questionário de saúde. Pare na hora se sentir dor no peito, tontura, falta de ar ou mal-estar, e ligue para o SAMU 192.</string>
     <string name="safety_ack">Entendi e quero registrar</string>
     <string name="rest_label">Descanso</string>
     <string name="rest_minus">−15 s</string>
@@ -120,7 +119,6 @@
     <string name="falta_decidir">Falta decidir</string>
 
     <string name="active_title">Treino de hoje</string>
-    <string name="symptom_button">Dor no peito ou tontura</string>
     <string name="finish_workout">Encerrar treino</string>
     <string name="add_exercise">Adicionar exercício</string>
     <string name="reps">Repetições</string>
@@ -165,10 +163,7 @@
     <string name="status_stopped">Interrompido</string>
 
     <string name="samu_title">Pare e peça ajuda</string>
-    <string name="samu_body">Se há dor no peito, tontura, falta de ar ou mal-estar, pare agora e ligue para o SAMU.</string>
-    <string name="samu_number">192</string>
     <string name="samu_call">Ligar 192</string>
-    <string name="samu_home">Ir para o início</string>
 
     <string name="suggestion_title">Sugestão de treino</string>
     <string name="suggestion_banner">Rascunho das regras. O conteúdo ainda não tem assinatura. Não é a sugestão final.</string>

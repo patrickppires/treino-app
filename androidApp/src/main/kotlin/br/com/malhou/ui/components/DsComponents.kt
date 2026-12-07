@@ -395,7 +395,6 @@ fun SamuButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     large: Boolean = false,
-    compact: Boolean = false,
 ) {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
@@ -419,11 +418,7 @@ fun SamuButton(
             modifier = Modifier.size(if (large) 24.dp else 18.dp),
         )
         Text(
-            when {
-                large -> "Ligar 192"
-                compact -> "192"
-                else -> "SAMU 192"
-            },
+            if (large) "Ligar 192" else "SAMU 192",
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.malhou.onSamu,
         )
@@ -580,7 +575,6 @@ private fun HomePreview() {
                                 ).padding(horizontal = 6.dp, vertical = 2.dp),
                         )
                     }
-                    SamuButton(onClick = {})
                 }
                 PlateCta("Superior B em andamento", "Continuar\ntreino", "Remada sentada · série 2 de 3", "B", {})
                 NextWorkoutCard(

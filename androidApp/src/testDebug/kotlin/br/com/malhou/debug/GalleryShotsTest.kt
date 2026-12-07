@@ -105,7 +105,7 @@ class GalleryShotsTest(private val screen: String, private val fontScale: Float)
         val SCREENS =
             listOf(
                 "home", "selector", "review", "birth", "parq", "termo", "blocked",
-                "picker", "active", "history", "history_detail", "samu", "suggestion",
+                "picker", "active", "history", "history_detail", "suggestion",
             )
 
         @JvmStatic

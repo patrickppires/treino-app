@@ -42,12 +42,11 @@ fun ProfileScreen(
     onGoal: (Goal) -> Unit,
     onLevel: (TrainingLevel) -> Unit,
     onBack: () -> Unit,
-    onSamu: (() -> Unit)? = null,
     onTab: ((String) -> Unit)? = null,
     onLicenses: () -> Unit = {},
 ) {
     Scaffold(
-        topBar = { MalhouTopBar(stringResource(R.string.profile_title), onBack = onBack, onSamu = onSamu) },
+        topBar = { MalhouTopBar(stringResource(R.string.profile_title), onBack = onBack) },
         bottomBar = { if (onTab != null) MalhouBottomBar("profile", onTab) },
     ) { padding ->
         Column(

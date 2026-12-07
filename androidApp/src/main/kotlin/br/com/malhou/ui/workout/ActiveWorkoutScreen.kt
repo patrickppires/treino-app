@@ -88,7 +88,6 @@ class ActiveWorkoutActions(
     val onRemove: (exerciseId: String) -> Unit = {},
     val onAdd: () -> Unit = {},
     val onFinish: () -> Unit = {},
-    val onSymptom: () -> Unit = {},
     val onAcknowledgeSafety: () -> Unit = {},
     val onBack: () -> Unit = {},
 )
@@ -160,7 +159,6 @@ fun ActiveWorkoutScreen(
             MalhouTopBar(
                 stringResource(R.string.active_title),
                 onBack = actions.onBack,
-                onSamu = actions.onSymptom,
             )
         },
         bottomBar = {

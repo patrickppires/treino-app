@@ -23,8 +23,6 @@ object Routes {
     const val Licenses = "licenses"
     const val Picker = "picker/{workoutId}"
     const val Active = "active/{workoutId}"
-    const val Samu = "samu/{workoutId}"
-    const val SamuNow = "samu-now"
     const val History = "history"
     const val HistoryDetail = "history/{workoutId}"
     const val Suggestion = "suggestion"
@@ -34,8 +32,6 @@ object Routes {
     fun picker(id: String) = "picker/$id"
 
     fun active(id: String) = "active/$id"
-
-    fun samu(id: String) = "samu/$id"
 
     fun historyDetail(id: String) = "history/$id"
 }

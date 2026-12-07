@@ -53,7 +53,6 @@ fun ReviewScreen(
     onToggle: (String, Boolean) -> Unit,
     onConfirm: (markRest: Boolean) -> Unit,
     onBack: () -> Unit,
-    onSamu: () -> Unit = {},
 ) {
     val tenho = choices.values.count { it }
     val nao = choices.values.count { !it }
@@ -67,7 +66,7 @@ fun ReviewScreen(
 
     Scaffold(
         topBar = {
-            MalhouTopBar(stringResource(R.string.review_title), onBack = onBack, onSamu = onSamu)
+            MalhouTopBar(stringResource(R.string.review_title), onBack = onBack)
         },
         bottomBar = {
             Column(
