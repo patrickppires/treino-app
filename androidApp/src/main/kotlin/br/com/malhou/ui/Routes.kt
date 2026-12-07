@@ -26,6 +26,16 @@ object Routes {
     const val History = "history"
     const val HistoryDetail = "history/{workoutId}"
     const val Suggestion = "suggestion"
+    const val Routines = "routines"
+    const val RoutineEdit = "routine/{routineId}"
+    const val RoutinePicker = "routine/{routineId}/add"
+    const val Done = "done/{workoutId}"
+
+    fun routineEdit(id: String) = "routine/$id"
+
+    fun routinePicker(id: String) = "routine/$id/add"
+
+    fun done(id: String) = "done/$id"
 
     fun selector(purpose: String) = "selector?purpose=$purpose"
 

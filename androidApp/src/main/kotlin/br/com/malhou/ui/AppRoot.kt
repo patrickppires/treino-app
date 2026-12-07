@@ -29,13 +29,23 @@ import br.com.malhou.data.BirthDateSave
 import br.com.malhou.data.GateState
 import br.com.malhou.data.MalhouRepository
 import br.com.malhou.domain.WorkoutStatus
+import br.com.malhou.routine.Routine
+import br.com.malhou.routine.RoutineRotation
 import br.com.malhou.rules.RulesEngine
 import br.com.malhou.rules.SuggestionRequest
 import br.com.malhou.screening.ScreeningPolicy
+import br.com.malhou.ui.home.HomeActions
 import br.com.malhou.ui.home.HomeRecord
+import br.com.malhou.ui.home.HomeRoutine
 import br.com.malhou.ui.home.HomeScreen
 import br.com.malhou.ui.profile.LicensesScreen
 import br.com.malhou.ui.profile.ProfileScreen
+import br.com.malhou.ui.routine.GymDialog
+import br.com.malhou.ui.routine.RoutineEditActions
+import br.com.malhou.ui.routine.RoutineEditScreen
+import br.com.malhou.ui.routine.RoutinesActions
+import br.com.malhou.ui.routine.RoutinesScreen
+import br.com.malhou.ui.routine.lettersFor
 import br.com.malhou.ui.screening.AiPrefsScreen
 import br.com.malhou.ui.screening.BirthDateScreen
 import br.com.malhou.ui.screening.BlockedScreen
@@ -51,6 +61,8 @@ import br.com.malhou.ui.selector.SelectorViewModel
 import br.com.malhou.ui.suggestion.SuggestionScreen
 import br.com.malhou.ui.workout.ActiveWorkoutActions
 import br.com.malhou.ui.workout.ActiveWorkoutScreen
+import br.com.malhou.ui.workout.DoneScreen
+import br.com.malhou.ui.workout.DoneUi
 import br.com.malhou.ui.workout.HistoryDetailScreen
 import br.com.malhou.ui.workout.HistoryRowUi
 import br.com.malhou.ui.workout.HistoryScreen
@@ -240,16 +252,52 @@ fun AppRoot(repo: MalhouRepository) {
                 onOpen = { id, empty ->
                     if (empty) nav.navigate(Routes.picker(id)) else nav.navigate(Routes.active(id))
                 },
-                onContinue = { id -> nav.navigate(Routes.active(id)) },
                 onSuggest = { continueSuggestion() },
-                onTab = { tab ->
-                    when (tab) {
-                        "history" -> nav.navigate(Routes.History)
-                        "machines" -> nav.navigate(Routes.selector(Routes.PURPOSE_EDIT))
-                        "profile" -> nav.navigate(Routes.Profile)
+                onRoutines = { nav.navigate(Routes.Routines) },
+                onMachines = { nav.navigate(Routes.selector(Routes.PURPOSE_EDIT)) },
+                onHistory = { nav.navigate(Routes.History) },
+                onProfile = { nav.navigate(Routes.Profile) },
+            )
+        }
+        composable(Routes.Routines) {
+            RoutinesRoute(
+                repo = repo,
+                onOpen = { nav.navigate(Routes.routineEdit(it)) },
+                onStarted = { nav.navigate(Routes.active(it)) { popUpTo(Routes.Home) } },
+                onBack = { nav.popBackStack() },
+            )
+        }
+        composable(Routes.RoutineEdit, listOf(navArgument("routineId") { type = NavType.StringType })) { entry ->
+            val routineId = entry.arguments?.getString("routineId") ?: return@composable
+            RoutineEditRoute(
+                repo = repo,
+                routineId = routineId,
+                onAdd = { nav.navigate(Routes.routinePicker(routineId)) },
+                onStarted = { nav.navigate(Routes.active(it)) { popUpTo(Routes.Home) } },
+                onBack = { nav.popBackStack() },
+            )
+        }
+        composable(Routes.RoutinePicker, listOf(navArgument("routineId") { type = NavType.StringType })) { entry ->
+            val routineId = entry.arguments?.getString("routineId") ?: return@composable
+            val owned by repo.observeOwned().collectAsState(initial = emptySet())
+            val rows =
+                repo.catalog.availableExercises(owned).map { exercise ->
+                    PickerRow(exercise, repo.catalog.patternsById[exercise.padraoId]?.nome ?: exercise.padraoId)
+                }
+            PickerScreen(
+                rows = rows,
+                onPick = { id ->
+                    scope.launch {
+                        repo.addRoutineExercises(routineId, listOf(id))
+                        nav.popBackStack()
                     }
                 },
+                onBack = { nav.popBackStack() },
             )
+        }
+        composable(Routes.Done, listOf(navArgument("workoutId") { type = NavType.StringType })) { entry ->
+            val workoutId = entry.arguments?.getString("workoutId") ?: return@composable
+            DoneRoute(repo, workoutId, onHome = { nav.popBackStack(Routes.Home, inclusive = false) })
         }
         composable(Routes.Profile) {
             val current by repo.observeGate().collectAsState(initial = gate)
@@ -266,13 +314,6 @@ fun AppRoot(repo: MalhouRepository) {
                 onLevel = { scope.launch { repo.updateGoalLevel(state.goal, it) } },
                 onBack = { nav.popBackStack() },
                 onLicenses = { nav.navigate(Routes.Licenses) },
-                onTab = { tab ->
-                    when (tab) {
-                        "home" -> nav.popBackStack(Routes.Home, inclusive = false)
-                        "history" -> nav.navigate(Routes.History)
-                        "machines" -> nav.navigate(Routes.selector(Routes.PURPOSE_EDIT))
-                    }
-                },
             )
         }
         composable(Routes.Licenses) {
@@ -298,7 +339,9 @@ fun AppRoot(repo: MalhouRepository) {
                 workoutId = workoutId,
                 onBack = { nav.popBackStack() },
                 onAdd = { nav.navigate(Routes.picker(workoutId)) },
-                onFinished = { nav.resetTo(Routes.Home) },
+                onFinished = {
+                    nav.navigate(Routes.done(workoutId)) { popUpTo(Routes.Home) }
+                },
             )
         }
         composable(Routes.History) {
@@ -306,13 +349,6 @@ fun AppRoot(repo: MalhouRepository) {
                 repo,
                 onOpen = { nav.navigate(Routes.historyDetail(it)) },
                 onBack = { nav.popBackStack() },
-                onTab = { tab ->
-                    when (tab) {
-                        "home" -> nav.popBackStack(Routes.Home, inclusive = false)
-                        "machines" -> nav.navigate(Routes.selector(Routes.PURPOSE_EDIT))
-                        "profile" -> nav.navigate(Routes.Profile)
-                    }
-                },
             )
         }
         composable(Routes.HistoryDetail, listOf(navArgument("workoutId") { type = NavType.StringType })) { entry ->
@@ -329,39 +365,86 @@ fun AppRoot(repo: MalhouRepository) {
 private fun HomeRoute(
     repo: MalhouRepository,
     onOpen: (String, Boolean) -> Unit,
-    onContinue: (String) -> Unit,
     onSuggest: () -> Unit,
-    onTab: (String) -> Unit,
+    onRoutines: () -> Unit,
+    onMachines: () -> Unit,
+    onHistory: () -> Unit,
+    onProfile: () -> Unit,
 ) {
     val gate by repo.observeGate().collectAsState(initial = null)
     val history by repo.observeHistory().collectAsState(initial = emptyList())
+    val routines by repo.observeRoutines().collectAsState(initial = emptyList())
+    val todayRoutine by repo.observeTodayRoutine().collectAsState(initial = null)
+    val gymName by repo.observeGymName().collectAsState(initial = null)
     val state = gate ?: return
     val scope = rememberCoroutineScope()
+    var editingGym by remember { mutableStateOf(false) }
     val age = state.ageYears ?: ScreeningPolicy.MIN_AGE
     val active = history.firstOrNull { it.status == "active" }
     val last = history.firstOrNull { it.status != "active" }
-    val today =
+    val letters = lettersFor(routines.map { it.id })
+    val homeRoutines = routines.map { HomeRoutine(it.id, letters.getValue(it.id), it.name, it.exerciseCount) }
+    val today = homeRoutines.firstOrNull { it.id == todayRoutine?.id }
+    val sequence =
+        RoutineRotation.upcoming(
+            routines.map {
+                Routine(it.id, it.name, it.position)
+            },
+            todayRoutine?.let { Routine(it.id, it.name, it.position) },
+        )
+            .mapNotNull { r -> homeRoutines.firstOrNull { it.id == r.id } }
+    val dateLabel =
         java.time.LocalDate.now().format(
             java.time.format.DateTimeFormatter.ofPattern(
                 "EEEE, d 'de' MMMM",
                 java.util.Locale.forLanguageTag("pt-BR"),
             ),
         )
+    val defaultGym = stringResource(R.string.gym_name)
+    if (editingGym) {
+        GymDialog(
+            name = gymName.orEmpty().takeIf { it != defaultGym }.orEmpty(),
+            onDismiss = { editingGym = false },
+            onSave = {
+                editingGym = false
+                scope.launch { repo.renameGym(it) }
+            },
+            onMachines = {
+                editingGym = false
+                onMachines()
+            },
+        )
+    }
     HomeScreen(
         greeting = state.displayName?.let { "Bora, $it" } ?: "Bora",
-        dateLabel = today,
+        dateLabel = dateLabel,
+        gymName = gymName ?: defaultGym,
         active = active?.toHome(active = true),
+        today = today,
+        sequence = sequence,
         last = last?.toHome(active = false),
         aiAllowed = ScreeningPolicy.aiAllowed(age),
-        onLog = {
-            scope.launch {
-                val id = repo.startOrResumeWorkout()
-                onOpen(id, repo.exerciseCount(id) == 0)
-            }
-        },
-        onContinue = onContinue,
-        onSuggest = onSuggest,
-        onTab = onTab,
+        actions =
+            HomeActions(
+                onStartRoutine = { id ->
+                    scope.launch {
+                        val workoutId = repo.startRoutine(id)
+                        onOpen(workoutId, repo.exerciseCount(workoutId) == 0)
+                    }
+                },
+                onFreeWorkout = {
+                    scope.launch {
+                        val id = repo.startOrResumeWorkout()
+                        onOpen(id, repo.exerciseCount(id) == 0)
+                    }
+                },
+                onContinue = { onOpen(it, false) },
+                onRoutines = onRoutines,
+                onGym = { editingGym = true },
+                onHistory = onHistory,
+                onProfile = onProfile,
+                onSuggest = onSuggest,
+            ),
     )
 }
 
@@ -372,7 +455,109 @@ private fun br.com.malhou.data.HistoryProjection.toHome(active: Boolean) =
         setCount = setCount,
         exerciseCount = exerciseCount,
         active = active,
+        routineName = routineName,
     )
+
+@Composable
+private fun RoutinesRoute(
+    repo: MalhouRepository,
+    onOpen: (String) -> Unit,
+    onStarted: (String) -> Unit,
+    onBack: () -> Unit,
+) {
+    val routines by repo.observeRoutines().collectAsState(initial = emptyList())
+    val today by repo.observeTodayRoutine().collectAsState(initial = null)
+    val scope = rememberCoroutineScope()
+    val letters = lettersFor(routines.map { it.id })
+    RoutinesScreen(
+        routines = routines.map { HomeRoutine(it.id, letters.getValue(it.id), it.name, it.exerciseCount) },
+        todayId = today?.id,
+        actions =
+            RoutinesActions(
+                onOpen = onOpen,
+                onTrain = { id -> scope.launch { onStarted(repo.startRoutine(id)) } },
+                onMove = { id, delta -> scope.launch { repo.moveRoutine(id, delta) } },
+                onCreate = { name -> scope.launch { onOpen(repo.createRoutine(name)) } },
+                onBack = onBack,
+            ),
+    )
+}
+
+@Composable
+private fun RoutineEditRoute(
+    repo: MalhouRepository,
+    routineId: String,
+    onAdd: () -> Unit,
+    onStarted: (String) -> Unit,
+    onBack: () -> Unit,
+) {
+    val routines by repo.observeRoutines().collectAsState(initial = emptyList())
+    val exercises by repo.observeRoutineExercises(routineId).collectAsState(initial = emptyList())
+    val scope = rememberCoroutineScope()
+    val routine = routines.firstOrNull { it.id == routineId } ?: return
+    val letter = lettersFor(routines.map { it.id }).getValue(routineId)
+    RoutineEditScreen(
+        letter = letter,
+        name = routine.name,
+        exercises = exercises,
+        actions =
+            RoutineEditActions(
+                onUpdate = { scope.launch { repo.updateRoutineExercise(it) } },
+                onRemove = { scope.launch { repo.removeRoutineExercise(routineId, it) } },
+                onLinkNext = { scope.launch { repo.linkRoutineWithNext(routineId, it) } },
+                onUnlink = { scope.launch { repo.unlinkRoutine(routineId, it) } },
+                onAdd = onAdd,
+                onRename = { scope.launch { repo.renameRoutine(routineId, it) } },
+                onDelete = {
+                    scope.launch {
+                        repo.deleteRoutine(routineId)
+                        onBack()
+                    }
+                },
+                onTrain = { scope.launch { onStarted(repo.startRoutine(routineId)) } },
+                onBack = onBack,
+            ),
+    )
+}
+
+@Composable
+private fun DoneRoute(
+    repo: MalhouRepository,
+    workoutId: String,
+    onHome: () -> Unit,
+) {
+    val routines by repo.observeRoutines().collectAsState(initial = emptyList())
+    val next by repo.observeTodayRoutine().collectAsState(initial = null)
+    val gymName by repo.observeGymName().collectAsState(initial = null)
+    var summary by remember { mutableStateOf<br.com.malhou.data.WorkoutSummary?>(null) }
+    LaunchedEffect(workoutId) { summary = repo.workoutSummary(workoutId) }
+    val s = summary ?: return
+    val letters = lettersFor(routines.map { it.id })
+    val routineLetter = routines.firstOrNull { it.name == s.routineName }?.let { letters[it.id] }
+    DoneScreen(
+        done =
+            DoneUi(
+                routineLabel = s.routineName?.let { name -> routineLetter?.let { "$it · $name" } ?: name },
+                dateLabel =
+                    java.time.Instant.ofEpochMilli(
+                        s.startedAtEpochMs,
+                    ).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+                        .format(
+                            java.time.format.DateTimeFormatter.ofPattern(
+                                "d MMM",
+                                java.util.Locale.forLanguageTag("pt-BR"),
+                            ),
+                        ),
+                minutes = s.minutes,
+                volumeKg = s.volumeKg,
+                setCount = s.setCount,
+                exerciseCount = s.exerciseCount,
+                gymName = gymName ?: stringResource(R.string.gym_name),
+                nextLabel = next?.let { stringResource(R.string.done_next, letters[it.id] ?: "", it.name) },
+            ),
+        onHome = onHome,
+    )
+}
 
 @Composable
 private fun PickerRoute(
@@ -411,9 +596,17 @@ private fun ActiveRoute(
     val sets by repo.observeSets(workoutId).collectAsState(initial = emptyList())
     val gate by repo.observeGate().collectAsState(initial = null)
     val scope = rememberCoroutineScope()
+    var info by remember { mutableStateOf<br.com.malhou.data.WorkoutSummary?>(null) }
+    var previous by remember { mutableStateOf<Map<String, List<br.com.malhou.routine.PreviousSet>>>(emptyMap()) }
+    LaunchedEffect(workoutId) { info = repo.workoutSummary(workoutId) }
+    val ids = exercises.map { it.exerciseId }
+    LaunchedEffect(ids) { previous = repo.lastTime(workoutId, ids) }
     ActiveWorkoutScreen(
         exercises = exercises,
         sets = sets,
+        title = info?.routineName,
+        startedAtEpochMs = info?.startedAtEpochMs,
+        previous = previous,
         showSafetyWarning = gate?.firstLogWarningSeen == false,
         actions =
             ActiveWorkoutActions(
@@ -446,7 +639,6 @@ private fun HistoryRoute(
     repo: MalhouRepository,
     onOpen: (String) -> Unit,
     onBack: () -> Unit,
-    onTab: (String) -> Unit,
 ) {
     val rows by repo.observeHistory().collectAsState(initial = emptyList())
     val active = stringResource(R.string.status_active)
@@ -472,7 +664,6 @@ private fun HistoryRoute(
             },
         onOpen = onOpen,
         onBack = onBack,
-        onTab = onTab,
     )
 }
 

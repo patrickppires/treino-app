@@ -56,6 +56,7 @@ data class WorkoutEntity(
     val startedAtEpochMs: Long,
     val endedAtEpochMs: Long?,
     val status: String,
+    @ColumnInfo(defaultValue = "NULL") val routineId: String? = null,
 )
 
 @Entity(
@@ -78,6 +79,48 @@ data class WorkoutExerciseEntity(
     val orderIndex: Int,
     @ColumnInfo(defaultValue = "90") val restSeconds: Int = 90,
     @ColumnInfo(defaultValue = "NULL") val groupId: String? = null,
+    @ColumnInfo(defaultValue = "0") val targetSets: Int = 0,
+    @ColumnInfo(defaultValue = "NULL") val targetReps: Int? = null,
+    @ColumnInfo(defaultValue = "NULL") val targetLoadKg: Double? = null,
+)
+
+@Entity(tableName = "routine")
+data class RoutineEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val position: Int,
+)
+
+@Entity(
+    tableName = "routine_exercise",
+    primaryKeys = ["routineId", "exerciseId"],
+    foreignKeys = [
+        ForeignKey(
+            entity = RoutineEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["routineId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("routineId")],
+)
+data class RoutineExerciseEntity(
+    val routineId: String,
+    val exerciseId: String,
+    val exerciseName: String,
+    val orderIndex: Int,
+    val targetSets: Int,
+    val targetReps: Int,
+    val targetLoadKg: Double?,
+    val restSeconds: Int,
+    val groupId: String?,
+)
+
+data class RoutineSummary(
+    val id: String,
+    val name: String,
+    val position: Int,
+    val exerciseCount: Int,
 )
 
 @Entity(
@@ -113,4 +156,5 @@ data class HistoryProjection(
     val status: String,
     val setCount: Int,
     val exerciseCount: Int,
+    val routineName: String? = null,
 )

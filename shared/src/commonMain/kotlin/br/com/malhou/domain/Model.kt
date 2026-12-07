@@ -238,6 +238,7 @@ data class ScreeningResult(
 data class Workout(
     val id: String,
     val gymId: String,
+    val routineId: String? = null,
     val startedAtEpochMs: Long,
     val endedAtEpochMs: Long?,
     val status: WorkoutStatus,
@@ -252,6 +253,10 @@ data class WorkoutExerciseRef(
     val restSeconds: Int = DEFAULT_REST_SECONDS,
     // Exercícios com o mesmo groupId formam bi-set/tri-set e são feitos em sequência.
     val groupId: String? = null,
+    // Metas vindas da ficha (0 = sem meta: treino livre).
+    val targetSets: Int = 0,
+    val targetReps: Int? = null,
+    val targetLoadKg: Double? = null,
 ) {
     companion object {
         const val DEFAULT_REST_SECONDS = 90

@@ -13,7 +13,13 @@ import br.com.malhou.domain.TrainingProfile
 import br.com.malhou.domain.WorkoutStatus
 import br.com.malhou.rules.RulesEngine
 import br.com.malhou.rules.SuggestionRequest
+import br.com.malhou.ui.home.HomeActions
+import br.com.malhou.ui.home.HomeRecord
 import br.com.malhou.ui.home.HomeScreen
+import br.com.malhou.ui.routine.RoutineEditActions
+import br.com.malhou.ui.routine.RoutineEditScreen
+import br.com.malhou.ui.routine.RoutinesActions
+import br.com.malhou.ui.routine.RoutinesScreen
 import br.com.malhou.ui.screening.BirthDateScreen
 import br.com.malhou.ui.screening.BlockedScreen
 import br.com.malhou.ui.screening.ParqFormScreen
@@ -25,11 +31,14 @@ import br.com.malhou.ui.suggestion.SuggestionScreen
 import br.com.malhou.ui.theme.MalhouTheme
 import br.com.malhou.ui.workout.ActiveWorkoutActions
 import br.com.malhou.ui.workout.ActiveWorkoutScreen
+import br.com.malhou.ui.workout.DoneScreen
+import br.com.malhou.ui.workout.DoneUi
 import br.com.malhou.ui.workout.HistoryDetailScreen
 import br.com.malhou.ui.workout.HistoryRowUi
 import br.com.malhou.ui.workout.HistoryScreen
 import br.com.malhou.ui.workout.PickerRow
 import br.com.malhou.ui.workout.PickerScreen
+import br.com.malhou.ui.workout.RestPreview
 
 class GalleryActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {
@@ -104,13 +113,66 @@ class GalleryActivity : ComponentActivity() {
                             onPick = {},
                             onBack = {},
                         )
-                    "active" ->
+                    "active", "active_rest", "active_rest_bar" ->
                         ActiveWorkoutScreen(
                             exercises = GallerySamples.exercises,
                             sets = GallerySamples.sets,
                             showSafetyWarning = false,
                             actions = ActiveWorkoutActions(onLog = { _, _, _, _ -> null }),
-                            initialRestEndsAt = System.currentTimeMillis() + 75_000,
+                            title = "B · Costas e bíceps",
+                            startedAtEpochMs = System.currentTimeMillis() - 24 * 60_000L,
+                            previous = GallerySamples.previous,
+                            initialRest =
+                                if (screen == "active") {
+                                    null
+                                } else {
+                                    RestPreview(
+                                        endsAt = System.currentTimeMillis() + 76_000,
+                                        totalSeconds = 120,
+                                        nextExerciseId = "puxada",
+                                        minimized = screen == "active_rest_bar",
+                                    )
+                                },
+                        )
+                    "routines" ->
+                        RoutinesScreen(
+                            routines = GallerySamples.routines,
+                            todayId = "b",
+                            actions = RoutinesActions(),
+                        )
+                    "routine_edit" ->
+                        RoutineEditScreen(
+                            letter = "B",
+                            name = "Costas e bíceps",
+                            exercises = GallerySamples.routineExercises,
+                            actions = RoutineEditActions(),
+                        )
+                    "done" ->
+                        DoneScreen(
+                            done =
+                                DoneUi(
+                                    routineLabel = "B · Costas e bíceps",
+                                    dateLabel = "7 dez",
+                                    minutes = 52,
+                                    volumeKg = 6100.0,
+                                    setCount = 20,
+                                    exerciseCount = 6,
+                                    gymName = "Academia do bairro",
+                                    nextLabel = "Próximo treino: Ficha C · Pernas",
+                                ),
+                            onHome = {},
+                        )
+                    "home_empty" ->
+                        HomeScreen(
+                            greeting = "Bora, Patrick",
+                            dateLabel = "segunda, 7 de dezembro",
+                            gymName = "Minha academia",
+                            active = null,
+                            today = null,
+                            sequence = emptyList(),
+                            last = null,
+                            aiAllowed = true,
+                            actions = HomeActions(),
                         )
                     "history_detail" ->
                         HistoryDetailScreen(
@@ -143,15 +205,15 @@ class GalleryActivity : ComponentActivity() {
                     }
                     else ->
                         HomeScreen(
-                            greeting = "Bora",
-                            dateLabel = "quarta, 2 de dezembro",
+                            greeting = "Bora, Patrick",
+                            dateLabel = "segunda, 7 de dezembro",
+                            gymName = "Academia do bairro",
                             active = null,
-                            last = null,
+                            today = GallerySamples.routines[1],
+                            sequence = GallerySamples.routines.drop(1) + GallerySamples.routines.first(),
+                            last = HomeRecord("w", 1_764_700_000_000, 18, 5, false, "A · Peito e tríceps"),
                             aiAllowed = true,
-                            onLog = {},
-                            onContinue = {},
-                            onSuggest = {},
-                            onTab = {},
+                            actions = HomeActions(),
                         )
                 }
             }

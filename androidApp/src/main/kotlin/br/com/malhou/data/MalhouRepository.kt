@@ -12,6 +12,10 @@ import br.com.malhou.domain.TrainingLevel
 import br.com.malhou.domain.WorkoutExerciseRef
 import br.com.malhou.domain.WorkoutSetLog
 import br.com.malhou.domain.WorkoutStatus
+import br.com.malhou.routine.PreviousSet
+import br.com.malhou.routine.Routine
+import br.com.malhou.routine.RoutineExercise
+import br.com.malhou.routine.RoutineRotation
 import br.com.malhou.screening.ScreeningPolicy
 import br.com.malhou.workout.SetCheck
 import br.com.malhou.workout.SetPlanning
@@ -25,6 +29,18 @@ import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.Json
 import java.time.ZoneId
 import java.util.UUID
+
+data class WorkoutSummary(
+    val workoutId: String,
+    val routineName: String?,
+    val startedAtEpochMs: Long,
+    val endedAtEpochMs: Long,
+    val setCount: Int,
+    val exerciseCount: Int,
+    val volumeKg: Double,
+) {
+    val minutes: Int get() = ((endedAtEpochMs - startedAtEpochMs) / 60_000L).toInt().coerceAtLeast(0)
+}
 
 enum class BirthDateSave {
     SAVED,
@@ -71,7 +87,184 @@ class MalhouRepository(
 
     suspend fun ensureSeeded(gymName: String) {
         profileDao.insert(ProfileEntity())
-        gymDao.upsert(GymEntity(DefaultGym.ID, gymName))
+        gymDao.insertIfAbsent(GymEntity(DefaultGym.ID, gymName))
+    }
+
+    fun observeGymName(): Flow<String?> = gymDao.observe(DefaultGym.ID).map { it?.nome }
+
+    suspend fun renameGym(name: String) {
+        val trimmed = name.trim().take(MAX_NAME)
+        if (trimmed.isNotEmpty()) gymDao.upsert(GymEntity(DefaultGym.ID, trimmed))
+    }
+
+    // ---------- Fichas ----------
+
+    private val routineDao = db.routineDao()
+
+    fun observeRoutines(): Flow<List<RoutineSummary>> = routineDao.observeSummaries()
+
+    /** Ficha de hoje: a que vem depois da última concluída. */
+    fun observeTodayRoutine(): Flow<RoutineSummary?> =
+        combine(routineDao.observeSummaries(), workoutDao.observeLastFinishedRoutine()) { list, last ->
+            val next = RoutineRotation.next(list.map { Routine(it.id, it.name, it.position) }, last)
+            list.firstOrNull { it.id == next?.id }
+        }
+
+    fun observeRoutine(id: String): Flow<Routine?> =
+        routineDao.observe(id).map { it?.let { r -> Routine(r.id, r.name, r.position) } }
+
+    fun observeRoutineExercises(id: String): Flow<List<RoutineExercise>> =
+        routineDao.observeExercises(id).map { rows -> rows.map { it.toDomain() } }
+
+    suspend fun createRoutine(name: String): String {
+        val id = ids()
+        db.withTransaction {
+            val position = (routineDao.all().maxOfOrNull { it.position } ?: -1) + 1
+            routineDao.upsert(RoutineEntity(id, name.trim().take(MAX_NAME), position))
+        }
+        return id
+    }
+
+    suspend fun renameRoutine(
+        id: String,
+        name: String,
+    ) {
+        val current = routineDao.get(id) ?: return
+        val trimmed = name.trim().take(MAX_NAME)
+        if (trimmed.isNotEmpty()) routineDao.upsert(current.copy(name = trimmed))
+    }
+
+    suspend fun deleteRoutine(id: String) = routineDao.delete(id)
+
+    suspend fun moveRoutine(
+        id: String,
+        delta: Int,
+    ) = db.withTransaction {
+        val all = routineDao.all().map { Routine(it.id, it.name, it.position) }
+        RoutineRotation.move(all, id, delta).forEach { (rid, pos) -> routineDao.setPosition(rid, pos) }
+    }
+
+    suspend fun addRoutineExercises(
+        routineId: String,
+        exerciseIds: List<String>,
+    ) = db.withTransaction {
+        val existing = routineDao.exercises(routineId)
+        var order = existing.maxOfOrNull { it.orderIndex } ?: 0
+        exerciseIds.distinct().forEach { exerciseId ->
+            if (existing.any { it.exerciseId == exerciseId }) return@forEach
+            val exercise = catalog.exercisesById[exerciseId] ?: return@forEach
+            order += 1
+            routineDao.upsertExercise(
+                RoutineExercise(routineId, exerciseId, exercise.nomePt, order).toEntity(),
+            )
+        }
+    }
+
+    suspend fun updateRoutineExercise(item: RoutineExercise) {
+        routineDao.upsertExercise(
+            item.copy(
+                targetSets = item.targetSets.coerceIn(1, RoutineExercise.MAX_SETS),
+                targetReps = item.targetReps.coerceIn(1, RoutineExercise.MAX_REPS),
+                restSeconds = SetPlanning.clampRest(item.restSeconds),
+            ).toEntity(),
+        )
+    }
+
+    suspend fun removeRoutineExercise(
+        routineId: String,
+        exerciseId: String,
+    ) = db.withTransaction {
+        val all = routineDao.exercises(routineId).map { it.toDomain().asWorkoutRef() }
+        SetPlanning.unlink(all, exerciseId).forEach { (id, group) -> setRoutineGroup(routineId, id, group) }
+        routineDao.deleteExercise(routineId, exerciseId)
+    }
+
+    suspend fun linkRoutineWithNext(
+        routineId: String,
+        exerciseId: String,
+    ) = db.withTransaction {
+        val all = routineDao.exercises(routineId).map { it.toDomain().asWorkoutRef() }
+        SetPlanning.linkWithNext(all, exerciseId).forEach { (id, group) -> setRoutineGroup(routineId, id, group) }
+    }
+
+    suspend fun unlinkRoutine(
+        routineId: String,
+        exerciseId: String,
+    ) = db.withTransaction {
+        val all = routineDao.exercises(routineId).map { it.toDomain().asWorkoutRef() }
+        SetPlanning.unlink(all, exerciseId).forEach { (id, group) -> setRoutineGroup(routineId, id, group) }
+    }
+
+    private suspend fun setRoutineGroup(
+        routineId: String,
+        exerciseId: String,
+        groupId: String?,
+    ) {
+        val row = routineDao.exercises(routineId).firstOrNull { it.exerciseId == exerciseId } ?: return
+        routineDao.upsertExercise(row.copy(groupId = groupId))
+    }
+
+    /**
+     * Começa o treino da ficha (ou volta ao treino aberto). Os exercícios chegam com as metas,
+     * o descanso e os bi-sets da ficha.
+     */
+    suspend fun startRoutine(routineId: String): String =
+        db.withTransaction {
+            workoutDao.active()?.let { return@withTransaction it.id }
+            val id = ids()
+            workoutDao.insert(
+                WorkoutEntity(
+                    id = id,
+                    gymId = DefaultGym.ID,
+                    startedAtEpochMs = now(),
+                    endedAtEpochMs = null,
+                    status = WorkoutStatus.ACTIVE.stored(),
+                    routineId = routineId,
+                ),
+            )
+            routineDao.exercises(routineId).forEach { e ->
+                exerciseDao.insert(
+                    WorkoutExerciseEntity(
+                        workoutId = id,
+                        exerciseId = e.exerciseId,
+                        exerciseName = e.exerciseName,
+                        orderIndex = e.orderIndex,
+                        restSeconds = e.restSeconds,
+                        groupId = e.groupId,
+                        targetSets = e.targetSets,
+                        targetReps = e.targetReps,
+                        targetLoadKg = e.targetLoadKg,
+                    ),
+                )
+            }
+            id
+        }
+
+    /** Séries de cada exercício na última vez em que foi feito (para pré-preencher). */
+    suspend fun lastTime(
+        workoutId: String,
+        exerciseIds: List<String>,
+    ): Map<String, List<PreviousSet>> =
+        exerciseIds.associateWith { exerciseId ->
+            setDao.lastTime(exerciseId, workoutId)
+                .filter { it.setNumber > 0 && it.subIndex == 0 }
+                .map { PreviousSet(it.setNumber, it.reps, it.loadKg) }
+        }
+
+    suspend fun workoutSummary(workoutId: String): WorkoutSummary? {
+        val workout = workoutDao.get(workoutId) ?: return null
+        val sets = setDao.all(workoutId).map { it.toDomain() }
+        val routine = workout.routineId?.let { routineDao.get(it) }
+        val work = sets.filter { it.kind != SetKind.WARMUP }
+        return WorkoutSummary(
+            workoutId = workoutId,
+            routineName = routine?.name,
+            startedAtEpochMs = workout.startedAtEpochMs,
+            endedAtEpochMs = workout.endedAtEpochMs ?: now(),
+            setCount = work.count { it.subIndex == 0 },
+            exerciseCount = sets.map { it.exerciseId }.distinct().size,
+            volumeKg = work.sumOf { (it.loadKg ?: 0.0) * it.reps },
+        )
     }
 
     fun observeGate(): Flow<GateState> =
@@ -465,9 +658,46 @@ class MalhouRepository(
         )
 
     private fun WorkoutExerciseEntity.toDomain(): WorkoutExerciseRef =
-        WorkoutExerciseRef(workoutId, exerciseId, exerciseName, orderIndex, restSeconds, groupId)
+        WorkoutExerciseRef(
+            workoutId,
+            exerciseId,
+            exerciseName,
+            orderIndex,
+            restSeconds,
+            groupId,
+            targetSets,
+            targetReps,
+            targetLoadKg,
+        )
+
+    private fun RoutineExerciseEntity.toDomain(): RoutineExercise =
+        RoutineExercise(
+            routineId,
+            exerciseId,
+            exerciseName,
+            orderIndex,
+            targetSets,
+            targetReps,
+            targetLoadKg,
+            restSeconds,
+            groupId,
+        )
+
+    private fun RoutineExercise.toEntity(): RoutineExerciseEntity =
+        RoutineExerciseEntity(
+            routineId,
+            exerciseId,
+            exerciseName,
+            orderIndex,
+            targetSets,
+            targetReps,
+            targetLoadKg,
+            restSeconds,
+            groupId,
+        )
 
     private companion object {
+        const val MAX_NAME = 40
         const val FLAG_SELECTOR = "selector_confirmed"
         const val FLAG_TERMS = "terms_accepted"
         const val FLAG_HEALTH = "health_consent"
