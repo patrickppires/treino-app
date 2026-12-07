@@ -61,10 +61,16 @@ jobs:
       # Agents behind a proxy cannot download artifacts, but can read logs.
       - name: Print compressed screenshots to the log
         run: |
-          mkdir -p small
-          for f in screenshots/*.png; do
-            convert "$f" -resize 50% -quality 70 "small/$(basename "${f%.png}").jpg"
-          done
+          pip install --quiet pillow
+          python3 -c "
+          import pathlib
+          from PIL import Image
+          out = pathlib.Path('small'); out.mkdir()
+          for f in sorted(pathlib.Path('screenshots').glob('*.png')):
+              im = Image.open(f).convert('RGB')
+              im = im.resize((im.width // 2, im.height // 2))
+              im.save(out / (f.stem + '.jpg'), quality=70)
+          "
           tar -czf small.tgz small
           echo "SHOTS-BEGIN"; base64 -w 0 small.tgz; echo; echo "SHOTS-END"
 
