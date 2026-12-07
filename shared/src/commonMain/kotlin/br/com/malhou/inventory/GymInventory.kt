@@ -7,7 +7,7 @@ import kotlinx.serialization.json.Json
 
 /**
  * What one user marked for one gym, in the shape we will exchange with the
- * future backend. Only catalog ids and yes/no: no personal data.
+ * future backend. Only catalog ids and yes/no: nothing that identifies the user.
  */
 @Serializable
 data class GymInventoryContribution(
