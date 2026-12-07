@@ -248,7 +248,27 @@ data class WorkoutExerciseRef(
     val exerciseId: String,
     val exerciseName: String,
     val orderIndex: Int,
-)
+    // Descanso deste exercício; cada um pode ter o seu.
+    val restSeconds: Int = DEFAULT_REST_SECONDS,
+    // Exercícios com o mesmo groupId formam bi-set/tri-set e são feitos em sequência.
+    val groupId: String? = null,
+) {
+    companion object {
+        const val DEFAULT_REST_SECONDS = 90
+    }
+}
+
+/** Como a série foi feita. DROP e REST_PAUSE continuam a série anterior. */
+enum class SetKind {
+    WARMUP,
+    WORK,
+    FAILURE,
+    DROP,
+    REST_PAUSE,
+    ;
+
+    val continuesPrevious: Boolean get() = this == DROP || this == REST_PAUSE
+}
 
 data class WorkoutSetLog(
     val id: String,
@@ -256,8 +276,12 @@ data class WorkoutSetLog(
     val exerciseId: String,
     val exerciseName: String,
     val orderIndex: Int,
+    // Aquecimento usa 0; séries válidas contam a partir de 1.
     val setNumber: Int,
     val reps: Int,
     val loadKg: Double?,
     val loggedAtEpochMs: Long,
+    val kind: SetKind = SetKind.WORK,
+    // 0 na série principal; 1, 2… nos drops/rest-pause da mesma série (ou na ordem dos aquecimentos).
+    val subIndex: Int = 0,
 )

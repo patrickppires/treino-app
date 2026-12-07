@@ -108,7 +108,7 @@ interface WorkoutDao {
                w.startedAtEpochMs AS startedAtEpochMs,
                w.endedAtEpochMs AS endedAtEpochMs,
                w.status AS status,
-               (SELECT COUNT(*) FROM workout_set s WHERE s.workoutId = w.id) AS setCount,
+               (SELECT COUNT(*) FROM workout_set s WHERE s.workoutId = w.id AND s.setNumber > 0 AND s.subIndex = 0) AS setCount,
                (SELECT COUNT(*) FROM workout_exercise e WHERE e.workoutId = w.id) AS exerciseCount
         FROM workout w
         ORDER BY w.startedAtEpochMs DESC
@@ -137,6 +137,25 @@ interface WorkoutExerciseDao {
     @Query("SELECT COUNT(*) FROM workout_exercise WHERE workoutId = :workoutId")
     suspend fun count(workoutId: String): Int
 
+    @Query("SELECT * FROM workout_exercise WHERE workoutId = :workoutId ORDER BY orderIndex")
+    suspend fun all(workoutId: String): List<WorkoutExerciseEntity>
+
+    @Query(
+        "UPDATE workout_exercise SET restSeconds = :seconds WHERE workoutId = :workoutId AND exerciseId = :exerciseId",
+    )
+    suspend fun setRest(
+        workoutId: String,
+        exerciseId: String,
+        seconds: Int,
+    )
+
+    @Query("UPDATE workout_exercise SET groupId = :groupId WHERE workoutId = :workoutId AND exerciseId = :exerciseId")
+    suspend fun setGroup(
+        workoutId: String,
+        exerciseId: String,
+        groupId: String?,
+    )
+
     @Query("DELETE FROM workout_exercise WHERE workoutId = :workoutId AND exerciseId = :exerciseId")
     suspend fun delete(
         workoutId: String,
@@ -149,16 +168,23 @@ interface WorkoutSetDao {
     @Insert
     suspend fun insert(entity: WorkoutSetEntity)
 
-    @Query("SELECT * FROM workout_set WHERE workoutId = :workoutId ORDER BY orderIndex, setNumber")
+    @Query("SELECT * FROM workout_set WHERE workoutId = :workoutId ORDER BY orderIndex, setNumber, subIndex")
     fun observe(workoutId: String): Flow<List<WorkoutSetEntity>>
 
-    @Query(
-        "SELECT COALESCE(MAX(setNumber), 0) FROM workout_set WHERE workoutId = :workoutId AND exerciseId = :exerciseId",
-    )
-    suspend fun maxSetNumber(
+    @Query("SELECT * FROM workout_set WHERE workoutId = :workoutId")
+    suspend fun all(workoutId: String): List<WorkoutSetEntity>
+
+    @Query("SELECT * FROM workout_set WHERE workoutId = :workoutId AND exerciseId = :exerciseId")
+    suspend fun forExercise(
         workoutId: String,
         exerciseId: String,
-    ): Int
+    ): List<WorkoutSetEntity>
+
+    @Query("DELETE FROM workout_set WHERE workoutId = :workoutId AND id = :setId")
+    suspend fun delete(
+        workoutId: String,
+        setId: String,
+    )
 
     @Query("DELETE FROM workout_set WHERE workoutId = :workoutId AND exerciseId = :exerciseId")
     suspend fun deleteForExercise(

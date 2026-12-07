@@ -10,8 +10,6 @@ import br.com.malhou.MalhouApp
 import br.com.malhou.domain.Goal
 import br.com.malhou.domain.TrainingLevel
 import br.com.malhou.domain.TrainingProfile
-import br.com.malhou.domain.WorkoutExerciseRef
-import br.com.malhou.domain.WorkoutSetLog
 import br.com.malhou.domain.WorkoutStatus
 import br.com.malhou.rules.RulesEngine
 import br.com.malhou.rules.SuggestionRequest
@@ -25,7 +23,9 @@ import br.com.malhou.ui.selector.SelectorScreen
 import br.com.malhou.ui.selector.SelectorUiState
 import br.com.malhou.ui.suggestion.SuggestionScreen
 import br.com.malhou.ui.theme.MalhouTheme
+import br.com.malhou.ui.workout.ActiveWorkoutActions
 import br.com.malhou.ui.workout.ActiveWorkoutScreen
+import br.com.malhou.ui.workout.HistoryDetailScreen
 import br.com.malhou.ui.workout.HistoryRowUi
 import br.com.malhou.ui.workout.HistoryScreen
 import br.com.malhou.ui.workout.PickerRow
@@ -112,36 +112,17 @@ class GalleryActivity : ComponentActivity() {
                         )
                     "active" ->
                         ActiveWorkoutScreen(
-                            exercises =
-                                listOf(
-                                    WorkoutExerciseRef(
-                                        "w",
-                                        "flexao_braco_solo",
-                                        "Flexão de braço no solo",
-                                        1,
-                                    ),
-                                ),
-                            sets =
-                                listOf(
-                                    WorkoutSetLog(
-                                        "s",
-                                        "w",
-                                        "flexao_braco_solo",
-                                        "Flexão de braço no solo",
-                                        1,
-                                        1,
-                                        12,
-                                        null,
-                                        0L,
-                                    ),
-                                ),
-                            onLog = { _, _, _ -> null },
-                            onRemove = {},
-                            onAdd = {},
-                            onFinish = {},
-                            onSymptom = {},
+                            exercises = GallerySamples.exercises,
+                            sets = GallerySamples.sets,
                             showSafetyWarning = false,
-                            onAcknowledgeSafety = {},
+                            actions = ActiveWorkoutActions(onLog = { _, _, _, _ -> null }),
+                            initialRestEndsAt = System.currentTimeMillis() + 75_000,
+                        )
+                    "history_detail" ->
+                        HistoryDetailScreen(
+                            title = "Treino de 2 de dezembro",
+                            exercises = GallerySamples.exercises,
+                            sets = GallerySamples.sets,
                             onBack = {},
                         )
                     "history" ->

@@ -1,5 +1,6 @@
 package br.com.malhou.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -75,6 +76,8 @@ data class WorkoutExerciseEntity(
     val exerciseId: String,
     val exerciseName: String,
     val orderIndex: Int,
+    @ColumnInfo(defaultValue = "90") val restSeconds: Int = 90,
+    @ColumnInfo(defaultValue = "NULL") val groupId: String? = null,
 )
 
 @Entity(
@@ -99,6 +102,8 @@ data class WorkoutSetEntity(
     val reps: Int,
     val loadKg: Double?,
     val loggedAtEpochMs: Long,
+    @ColumnInfo(defaultValue = "work") val kind: String = "work",
+    @ColumnInfo(defaultValue = "0") val subIndex: Int = 0,
 )
 
 data class HistoryProjection(

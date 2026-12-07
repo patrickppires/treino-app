@@ -11,6 +11,9 @@ enum class SetProblem {
     REPS,
     LOAD,
     CLOSED,
+
+    // Drop ou rest-pause sem uma série antes para continuar.
+    NO_PREVIOUS_SET,
 }
 
 sealed class SetCheck {

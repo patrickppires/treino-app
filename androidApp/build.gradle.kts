@@ -139,6 +139,10 @@ android {
     lint {
         abortOnError = true
     }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 kotlin {
@@ -205,6 +209,12 @@ dependencies {
     ksp(libs.room.compiler)
     debugImplementation(libs.compose.ui.tooling)
     testImplementation(kotlin("test"))
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
 }
 
 ktlint {
@@ -213,4 +223,10 @@ ktlint {
     filter {
         exclude("**/generated/**")
     }
+}
+
+// Local screenshots: ./gradlew :androidApp:testDebugUnitTest -Pshots --tests '*GalleryShotsTest*'
+tasks.withType<Test>().configureEach {
+    systemProperty("malhou.shots", if (project.hasProperty("shots")) "true" else "false")
+    systemProperty("robolectric.pixelCopyRenderMode", "hardware")
 }

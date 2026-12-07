@@ -51,6 +51,7 @@ import br.com.malhou.ui.selector.ReviewScreen
 import br.com.malhou.ui.selector.SelectorScreen
 import br.com.malhou.ui.selector.SelectorViewModel
 import br.com.malhou.ui.suggestion.SuggestionScreen
+import br.com.malhou.ui.workout.ActiveWorkoutActions
 import br.com.malhou.ui.workout.ActiveWorkoutScreen
 import br.com.malhou.ui.workout.HistoryDetailScreen
 import br.com.malhou.ui.workout.HistoryRowUi
@@ -460,29 +461,36 @@ private fun ActiveRoute(
     ActiveWorkoutScreen(
         exercises = exercises,
         sets = sets,
-        onLog = { exerciseId, reps, load ->
-            when (val check = repo.logSet(workoutId, exerciseId, reps, load)) {
-                is SetCheck.Invalid -> check.problem
-                SetCheck.Valid -> null
-            }
-        },
-        onRemove = { id -> scope.launch { repo.removeExercise(workoutId, id) } },
-        onAdd = onAdd,
-        onFinish = {
-            scope.launch {
-                repo.finish(workoutId)
-                onFinished()
-            }
-        },
-        onSymptom = {
-            scope.launch {
-                repo.stopForSymptoms(workoutId)
-                onSymptom()
-            }
-        },
         showSafetyWarning = gate?.firstLogWarningSeen == false,
-        onAcknowledgeSafety = { scope.launch { repo.acknowledgeFirstLogWarning() } },
-        onBack = onBack,
+        actions =
+            ActiveWorkoutActions(
+                onLog = { exerciseId, reps, load, kind ->
+                    when (val check = repo.logSet(workoutId, exerciseId, reps, load, kind)) {
+                        is SetCheck.Invalid -> check.problem
+                        SetCheck.Valid -> null
+                    }
+                },
+                onDeleteSet = { id -> scope.launch { repo.deleteSet(workoutId, id) } },
+                onSetRest = { id, seconds -> scope.launch { repo.setRest(workoutId, id, seconds) } },
+                onLinkNext = { id -> scope.launch { repo.linkWithNext(workoutId, id) } },
+                onUnlink = { id -> scope.launch { repo.unlink(workoutId, id) } },
+                onRemove = { id -> scope.launch { repo.removeExercise(workoutId, id) } },
+                onAdd = onAdd,
+                onFinish = {
+                    scope.launch {
+                        repo.finish(workoutId)
+                        onFinished()
+                    }
+                },
+                onSymptom = {
+                    scope.launch {
+                        repo.stopForSymptoms(workoutId)
+                        onSymptom()
+                    }
+                },
+                onAcknowledgeSafety = { scope.launch { repo.acknowledgeFirstLogWarning() } },
+                onBack = onBack,
+            ),
     )
 }
 

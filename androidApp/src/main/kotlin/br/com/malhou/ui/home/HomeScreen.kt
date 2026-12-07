@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -58,7 +59,7 @@ fun HomeScreen(
             NavItem(stringResource(R.string.nav_machines), "machines"),
             NavItem(stringResource(R.string.nav_profile), "profile"),
         )
-    Column(Modifier.fillMaxSize().rubberFloor()) {
+    Column(Modifier.fillMaxSize().rubberFloor().statusBarsPadding()) {
         ZebraStripe()
         Column(
             Modifier

@@ -2,10 +2,9 @@ name: Screenshots
 
 # Real emulator screenshots of the debug gallery, with the real status bar,
 # at the default font size and at 1.3x (catches text running off screen).
+# Manual only: CI minutes are limited. Prefer the local Roborazzi run (CLAUDE.md).
 on:
   workflow_dispatch:
-  push:
-    branches: ["ccr-**"]
 
 permissions:
   contents: read

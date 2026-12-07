@@ -7,12 +7,14 @@ import br.com.malhou.domain.Goal
 import br.com.malhou.domain.MachineChoice
 import br.com.malhou.domain.ScreeningAnswers
 import br.com.malhou.domain.ScreeningResult
+import br.com.malhou.domain.SetKind
 import br.com.malhou.domain.TrainingLevel
 import br.com.malhou.domain.WorkoutExerciseRef
 import br.com.malhou.domain.WorkoutSetLog
 import br.com.malhou.domain.WorkoutStatus
 import br.com.malhou.screening.ScreeningPolicy
 import br.com.malhou.workout.SetCheck
+import br.com.malhou.workout.SetPlanning
 import br.com.malhou.workout.SetProblem
 import br.com.malhou.workout.WorkoutEvent
 import br.com.malhou.workout.WorkoutRules
@@ -232,7 +234,7 @@ class MalhouRepository(
 
     fun observeExercises(workoutId: String): Flow<List<WorkoutExerciseRef>> =
         exerciseDao.observe(workoutId).map { rows ->
-            rows.map { WorkoutExerciseRef(it.workoutId, it.exerciseId, it.exerciseName, it.orderIndex) }
+            rows.map { it.toDomain() }
         }
 
     fun observeSets(workoutId: String): Flow<List<WorkoutSetLog>> =
@@ -276,11 +278,68 @@ class MalhouRepository(
         }
     }
 
+    suspend fun setRest(
+        workoutId: String,
+        exerciseId: String,
+        seconds: Int,
+    ) = mutate(workoutId) {
+        exerciseDao.setRest(workoutId, exerciseId, SetPlanning.clampRest(seconds))
+    }
+
+    /** Junta com o próximo exercício (bi-set; repetindo vira tri-set). */
+    suspend fun linkWithNext(
+        workoutId: String,
+        exerciseId: String,
+    ) = mutate(workoutId) {
+        val all = exerciseDao.all(workoutId).map { it.toDomain() }
+        SetPlanning.linkWithNext(all, exerciseId).forEach { (id, group) -> exerciseDao.setGroup(workoutId, id, group) }
+    }
+
+    suspend fun unlink(
+        workoutId: String,
+        exerciseId: String,
+    ) = mutate(workoutId) {
+        val all = exerciseDao.all(workoutId).map { it.toDomain() }
+        SetPlanning.unlink(all, exerciseId).forEach { (id, group) -> exerciseDao.setGroup(workoutId, id, group) }
+    }
+
+    /** Apaga uma série. Apagar a série principal leva junto os drops/rest-pause dela. */
+    suspend fun deleteSet(
+        workoutId: String,
+        setId: String,
+    ) = mutate(workoutId) {
+        val all = setDao.all(workoutId)
+        val target = all.firstOrNull { it.id == setId } ?: return@mutate
+        val kind = target.kind.toSetKind()
+        val doomed =
+            if (kind != SetKind.WARMUP && target.subIndex == 0) {
+                all.filter {
+                    it.exerciseId == target.exerciseId && it.setNumber == target.setNumber &&
+                        it.kind.toSetKind() != SetKind.WARMUP
+                }
+            } else {
+                listOf(target)
+            }
+        doomed.forEach { setDao.delete(workoutId, it.id) }
+    }
+
+    private suspend fun mutate(
+        workoutId: String,
+        block: suspend () -> Unit,
+    ) {
+        db.withTransaction {
+            val workout = workoutDao.get(workoutId) ?: return@withTransaction
+            if (!WorkoutRules.canMutate(workout.status.toStatus())) return@withTransaction
+            block()
+        }
+    }
+
     suspend fun logSet(
         workoutId: String,
         exerciseId: String,
         reps: Int,
         loadKg: Double?,
+        kind: SetKind = SetKind.WORK,
     ): SetCheck {
         return db.withTransaction {
             val workout = workoutDao.get(workoutId) ?: return@withTransaction SetCheck.Invalid(SetProblem.CLOSED)
@@ -292,7 +351,10 @@ class MalhouRepository(
             val ref =
                 exerciseDao.get(workoutId, exerciseId)
                     ?: return@withTransaction SetCheck.Invalid(SetProblem.CLOSED)
-            val number = setDao.maxSetNumber(workoutId, exerciseId) + 1
+            val logged = setDao.forExercise(workoutId, exerciseId).map { it.toDomain() }
+            val slot =
+                SetPlanning.slotFor(logged, kind)
+                    ?: return@withTransaction SetCheck.Invalid(SetProblem.NO_PREVIOUS_SET)
             setDao.insert(
                 WorkoutSetEntity(
                     id = ids(),
@@ -300,10 +362,12 @@ class MalhouRepository(
                     exerciseId = exerciseId,
                     exerciseName = ref.exerciseName,
                     orderIndex = ref.orderIndex,
-                    setNumber = number,
+                    setNumber = slot.setNumber,
                     reps = reps,
                     loadKg = loadKg,
                     loggedAtEpochMs = now(),
+                    kind = kind.stored(),
+                    subIndex = slot.subIndex,
                 ),
             )
             check
@@ -396,7 +460,12 @@ class MalhouRepository(
             reps = reps,
             loadKg = loadKg,
             loggedAtEpochMs = loggedAtEpochMs,
+            kind = kind.toSetKind(),
+            subIndex = subIndex,
         )
+
+    private fun WorkoutExerciseEntity.toDomain(): WorkoutExerciseRef =
+        WorkoutExerciseRef(workoutId, exerciseId, exerciseName, orderIndex, restSeconds, groupId)
 
     private companion object {
         const val FLAG_SELECTOR = "selector_confirmed"
@@ -451,4 +520,22 @@ internal fun String.toStatus(): WorkoutStatus =
         "finished" -> WorkoutStatus.FINISHED
         "stopped_symptoms" -> WorkoutStatus.STOPPED_SYMPTOMS
         else -> WorkoutStatus.ACTIVE
+    }
+
+internal fun SetKind.stored(): String =
+    when (this) {
+        SetKind.WARMUP -> "warmup"
+        SetKind.WORK -> "work"
+        SetKind.FAILURE -> "failure"
+        SetKind.DROP -> "drop"
+        SetKind.REST_PAUSE -> "rest_pause"
+    }
+
+internal fun String.toSetKind(): SetKind =
+    when (this) {
+        "warmup" -> SetKind.WARMUP
+        "failure" -> SetKind.FAILURE
+        "drop" -> SetKind.DROP
+        "rest_pause" -> SetKind.REST_PAUSE
+        else -> SetKind.WORK
     }
