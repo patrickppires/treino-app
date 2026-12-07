@@ -58,6 +58,16 @@ jobs:
             adb shell settings put system font_scale 1.3
             tools/capture_gallery.sh screenshots _font13
 
+      # Agents behind a proxy cannot download artifacts, but can read logs.
+      - name: Print compressed screenshots to the log
+        run: |
+          mkdir -p small
+          for f in screenshots/*.png; do
+            convert "$f" -resize 50% -quality 70 "small/$(basename "${f%.png}").jpg"
+          done
+          tar -czf small.tgz small
+          echo "SHOTS-BEGIN"; base64 -w 0 small.tgz; echo; echo "SHOTS-END"
+
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots
