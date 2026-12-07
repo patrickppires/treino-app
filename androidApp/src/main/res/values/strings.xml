@@ -119,7 +119,7 @@
     <string name="selecionado">Selecionado</string>
     <string name="falta_decidir">Falta decidir</string>
 
-    <string name="active_title">Treino em andamento</string>
+    <string name="active_title">Treino de hoje</string>
     <string name="symptom_button">Dor no peito ou tontura</string>
     <string name="finish_workout">Encerrar treino</string>
     <string name="add_exercise">Adicionar exercício</string>

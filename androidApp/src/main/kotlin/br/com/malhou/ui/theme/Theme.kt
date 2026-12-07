@@ -1,5 +1,6 @@
 package br.com.malhou.ui.theme
 
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -16,7 +17,12 @@ fun MalhouTheme(content: @Composable () -> Unit) {
             colorScheme = MalhouDarkColors,
             typography = MalhouTypography,
             shapes = MalhouShapes,
-            content = content,
-        )
+        ) {
+            // Telas sem Scaffold herdavam texto preto sobre o fundo escuro.
+            CompositionLocalProvider(
+                LocalContentColor provides MaterialTheme.colorScheme.onBackground,
+                content = content,
+            )
+        }
     }
 }

@@ -4,7 +4,6 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -21,7 +20,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -370,10 +368,7 @@ private fun ExerciseCard(
                     logged.forEach { set -> SetLine(set, onDelete = { onDeleteSet(set.id) }) }
                 }
             }
-            Row(
-                Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SetKind.entries.forEach { option ->
                     FilterChip(
                         selected = kind == option,
@@ -534,12 +529,26 @@ private fun RestBar(
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = { onAdjust(-SetPlanning.REST_STEP_SECONDS) }, Modifier.weight(1f)) {
-                Text(stringResource(R.string.rest_minus), maxLines = 1)
+                Text(
+                    stringResource(R.string.rest_minus),
+                    maxLines = 1,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
             }
             TextButton(onClick = { onAdjust(SetPlanning.REST_STEP_SECONDS) }, Modifier.weight(1f)) {
-                Text(stringResource(R.string.rest_plus), maxLines = 1)
+                Text(
+                    stringResource(R.string.rest_plus),
+                    maxLines = 1,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
             }
-            TextButton(onClick = onSkip, Modifier.weight(1f)) { Text(stringResource(R.string.rest_skip), maxLines = 1) }
+            TextButton(onClick = onSkip, Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.rest_skip),
+                    maxLines = 1,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
         }
     }
 }

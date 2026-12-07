@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -132,7 +133,7 @@ fun PlateCta(
     Box(
         modifier
             .fillMaxWidth()
-            .height(170.dp)
+            .heightIn(min = 170.dp)
             .clip(MalhouShape.Plate)
             .background(container)
             .focusRing(source, MalhouShape.Plate)
@@ -152,7 +153,8 @@ fun PlateCta(
             color = content.copy(alpha = 0.25f),
             modifier = Modifier.align(Alignment.TopEnd).semantics { contentDescription = "" },
         )
-        Column(Modifier.align(Alignment.TopStart)) {
+        // Coluna (não posições fixas): título em 2 linhas ou fonte grande empurram o subtítulo para baixo.
+        Column(Modifier.fillMaxWidth()) {
             Text(kicker.uppercase(), style = MalhouText.Eyebrow, color = content.copy(alpha = 0.9f))
             Spacer(Modifier.height(8.dp))
             Text(
@@ -160,19 +162,22 @@ fun PlateCta(
                 style = MaterialTheme.typography.displayMedium.copy(fontSize = 52.sp, lineHeight = 50.sp),
                 color = content,
             )
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = content,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    "→",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = content,
+                    modifier = Modifier.padding(start = 12.dp, end = 14.dp),
+                )
+            }
         }
-        Text(
-            subtitle,
-            style = MaterialTheme.typography.labelLarge,
-            color = content,
-            modifier = Modifier.align(Alignment.BottomStart),
-        )
-        Text(
-            "→",
-            style = MaterialTheme.typography.titleLarge,
-            color = content,
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 14.dp),
-        )
     }
 }
 
@@ -390,6 +395,7 @@ fun SamuButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     large: Boolean = false,
+    compact: Boolean = false,
 ) {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
@@ -413,7 +419,11 @@ fun SamuButton(
             modifier = Modifier.size(if (large) 24.dp else 18.dp),
         )
         Text(
-            if (large) "Ligar 192" else "SAMU 192",
+            when {
+                large -> "Ligar 192"
+                compact -> "192"
+                else -> "SAMU 192"
+            },
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.malhou.onSamu,
         )

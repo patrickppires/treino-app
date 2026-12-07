@@ -36,7 +36,7 @@ fun MalhouTopBar(
         },
         actions = {
             if (onSamu != null) {
-                SamuButton(onClick = onSamu, modifier = Modifier.padding(end = 8.dp))
+                SamuButton(onClick = onSamu, compact = true, modifier = Modifier.padding(end = 8.dp))
             }
         },
     )

@@ -227,6 +227,11 @@ ktlint {
 
 // Local screenshots: ./gradlew :androidApp:testDebugUnitTest -Pshots --tests '*GalleryShotsTest*'
 tasks.withType<Test>().configureEach {
-    systemProperty("malhou.shots", if (project.hasProperty("shots")) "true" else "false")
+    val shots = project.hasProperty("shots")
+    systemProperty("malhou.shots", shots.toString())
+    systemProperty("roborazzi.test.record", shots.toString())
+    if (shots) outputs.upToDateWhen { false }
     systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+    // Same mirror as settings.gradle.kts, for the android-all jars Robolectric fetches itself.
+    systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2/")
 }

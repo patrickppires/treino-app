@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -44,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import br.com.malhou.R
 import br.com.malhou.domain.Machine
 import br.com.malhou.ui.components.MachineArt
+import br.com.malhou.ui.components.SamuButton
 import kotlinx.coroutines.launch
 
 @Composable
@@ -67,19 +67,15 @@ fun SelectorScreen(
             .safeDrawingPadding()
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
-        Button(
-            onClick = onSamu,
-            colors =
-                androidx.compose.material3.ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError,
-                ),
-        ) { Text(stringResource(R.string.samu_chip)) }
-        Text(
-            stringResource(R.string.progress_count, state.decided, state.total),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-        )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.progress_count, state.decided, state.total),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.weight(1f),
+            )
+            SamuButton(onClick = onSamu)
+        }
         Text(gymName, style = MaterialTheme.typography.headlineMedium)
         Text(
             stringResource(R.string.selector_subtitle),
