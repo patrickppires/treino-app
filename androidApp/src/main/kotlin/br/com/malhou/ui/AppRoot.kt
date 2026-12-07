@@ -316,6 +316,14 @@ fun AppRoot(repo: MalhouRepository) {
                 onLevel = { scope.launch { repo.updateGoalLevel(state.goal, it) } },
                 onBack = { nav.popBackStack() },
                 onLicenses = { nav.navigate(Routes.Licenses) },
+                onTab = { tab ->
+                    when (tab) {
+                        "home" -> nav.popBackStack(Routes.Home, inclusive = false)
+                        "history" -> nav.navigate(Routes.History) { popUpTo(Routes.Home) }
+                        "machines" -> nav.navigate(Routes.selector(Routes.PURPOSE_EDIT))
+                        "profile" -> nav.navigate(Routes.Profile) { popUpTo(Routes.Home) }
+                    }
+                },
             )
         }
         composable(Routes.Licenses) {
@@ -351,6 +359,14 @@ fun AppRoot(repo: MalhouRepository) {
                 repo,
                 onOpen = { nav.navigate(Routes.historyDetail(it)) },
                 onBack = { nav.popBackStack() },
+                onTab = { tab ->
+                    when (tab) {
+                        "home" -> nav.popBackStack(Routes.Home, inclusive = false)
+                        "history" -> nav.navigate(Routes.History) { popUpTo(Routes.Home) }
+                        "machines" -> nav.navigate(Routes.selector(Routes.PURPOSE_EDIT))
+                        "profile" -> nav.navigate(Routes.Profile) { popUpTo(Routes.Home) }
+                    }
+                },
             )
         }
         composable(Routes.HistoryDetail, listOf(navArgument("workoutId") { type = NavType.StringType })) { entry ->
@@ -448,6 +464,7 @@ private fun HomeRoute(
                 onHistory = onHistory,
                 onProfile = onProfile,
                 onSuggest = onSuggest,
+                onMachines = onMachines,
             ),
     )
 }
@@ -658,6 +675,7 @@ private fun HistoryRoute(
     repo: MalhouRepository,
     onOpen: (String) -> Unit,
     onBack: () -> Unit,
+    onTab: (String) -> Unit,
 ) {
     val rows by repo.observeHistory().collectAsState(initial = emptyList())
     val active = stringResource(R.string.status_active)
@@ -683,6 +701,7 @@ private fun HistoryRoute(
             },
         onOpen = onOpen,
         onBack = onBack,
+        onTab = onTab,
     )
 }
 

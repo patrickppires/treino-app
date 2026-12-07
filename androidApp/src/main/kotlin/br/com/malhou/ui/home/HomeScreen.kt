@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -19,11 +18,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,7 +35,9 @@ import br.com.malhou.domain.TrainingLevel
 import br.com.malhou.domain.TrainingProfile
 import br.com.malhou.ui.components.AiTag
 import br.com.malhou.ui.components.LastRecordCard
+import br.com.malhou.ui.components.MalhouBottomNav
 import br.com.malhou.ui.components.MalhouTextButton
+import br.com.malhou.ui.components.NavItem
 import br.com.malhou.ui.components.PlateCta
 import br.com.malhou.ui.components.ZebraStripe
 import br.com.malhou.ui.components.rubberFloor
@@ -74,6 +72,7 @@ class HomeActions(
     val onHistory: () -> Unit = {},
     val onProfile: () -> Unit = {},
     val onSuggest: () -> Unit = {},
+    val onMachines: () -> Unit = {},
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -89,28 +88,25 @@ fun HomeScreen(
     aiAllowed: Boolean,
     actions: HomeActions,
 ) {
-    // Sem menu inferior: o treino do dia é o centro; histórico e perfil ficam no topo.
+    val tabs =
+        listOf(
+            NavItem(stringResource(R.string.nav_train), "home"),
+            NavItem(stringResource(R.string.nav_history), "history"),
+            NavItem(stringResource(R.string.nav_machines), "machines"),
+            NavItem(stringResource(R.string.nav_profile), "profile"),
+        )
     Column(Modifier.fillMaxSize().rubberFloor().statusBarsPadding()) {
         ZebraStripe()
         Column(
             Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .navigationBarsPadding()
                 .padding(horizontal = Space.screen)
                 .padding(top = Space.s, bottom = Space.l),
             verticalArrangement = Arrangement.spacedBy(Space.l),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 GymChip(gymName, actions.onGym, Modifier.weight(1f, fill = false))
-                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End) {
-                    IconButton(onClick = actions.onHistory) {
-                        Icon(Icons.Filled.History, contentDescription = stringResource(R.string.nav_history))
-                    }
-                    IconButton(onClick = actions.onProfile) {
-                        Icon(Icons.Filled.Person, contentDescription = stringResource(R.string.nav_profile))
-                    }
-                }
             }
             Column {
                 Text(
@@ -198,6 +194,13 @@ fun HomeScreen(
                 Text(stringResource(R.string.age70_note), style = MaterialTheme.typography.bodyMedium)
             }
         }
+        MalhouBottomNav(items = tabs, selectedRoute = "home", onSelect = { item ->
+            when (item.route) {
+                "history" -> actions.onHistory()
+                "machines" -> actions.onMachines()
+                "profile" -> actions.onProfile()
+            }
+        })
     }
 }
 
