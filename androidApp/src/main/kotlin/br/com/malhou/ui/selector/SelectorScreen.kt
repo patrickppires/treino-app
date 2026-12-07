@@ -19,10 +19,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +41,8 @@ import androidx.compose.ui.unit.dp
 import br.com.malhou.R
 import br.com.malhou.domain.Machine
 import br.com.malhou.ui.components.MachineArt
+import br.com.malhou.ui.components.MalhouOutlinedButton
+import br.com.malhou.ui.components.MalhouTextButton
 import kotlinx.coroutines.launch
 
 @Composable
@@ -95,7 +95,7 @@ fun SelectorScreen(
         Spacer(Modifier.height(12.dp))
         val current = state.pending.firstOrNull()
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(
+            MalhouOutlinedButton(
                 onClick = { current?.let { onSwipe(it, false) } },
                 enabled = current != null,
                 modifier = Modifier.weight(1f),
@@ -107,10 +107,10 @@ fun SelectorScreen(
             ) { Text(stringResource(R.string.tenho)) }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = onUndo, enabled = state.canUndo) {
+            MalhouTextButton(onClick = onUndo, enabled = state.canUndo) {
                 Text(stringResource(R.string.desfazer))
             }
-            TextButton(onClick = onReview) {
+            MalhouTextButton(onClick = onReview) {
                 Text(stringResource(R.string.ver_lista))
             }
         }

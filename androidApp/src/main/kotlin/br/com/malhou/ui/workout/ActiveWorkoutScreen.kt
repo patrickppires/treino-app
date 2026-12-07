@@ -45,13 +45,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -83,6 +81,8 @@ import br.com.malhou.domain.WorkoutSetLog
 import br.com.malhou.routine.PreviousSet
 import br.com.malhou.routine.SetPrefill
 import br.com.malhou.ui.LoadParse
+import br.com.malhou.ui.components.MalhouOutlinedButton
+import br.com.malhou.ui.components.MalhouTextButton
 import br.com.malhou.ui.components.PrimaryButtonHeight
 import br.com.malhou.ui.formatKg
 import br.com.malhou.ui.parseLoad
@@ -177,7 +177,7 @@ fun ActiveWorkoutScreen(
                 Button(onClick = actions.onAcknowledgeSafety) { Text(stringResource(R.string.safety_ack)) }
             },
             dismissButton = {
-                OutlinedButton(onClick = {
+                MalhouOutlinedButton(onClick = {
                     context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:192")))
                 }) { Text(stringResource(R.string.samu_call)) }
             },
@@ -259,7 +259,7 @@ fun ActiveWorkoutScreen(
                             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            OutlinedButton(
+                            MalhouOutlinedButton(
                                 onClick = actions.onAdd,
                                 modifier = Modifier.weight(1f).height(PrimaryButtonHeight),
                             ) { Text(stringResource(R.string.add_exercise_short), maxLines = 1) }
@@ -531,7 +531,7 @@ private fun ExerciseCard(
                     stringResource(R.string.exercise_done, done, exercise.targetSets) +
                         (best?.let { " · ${formatKg(it)} kg" } ?: ""),
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.inversePrimary,
                     maxLines = 1,
                 )
                 Icon(
@@ -565,7 +565,7 @@ private fun ExerciseCard(
                 Text(
                     round.uppercase(),
                     style = MalhouText.Eyebrow,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.inversePrimary,
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
@@ -622,7 +622,7 @@ private fun ExerciseCard(
                 Text(
                     "⏱ " + stringResource(R.string.rest_chip, formatRest(exercise.restSeconds)),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.inversePrimary,
                     modifier = Modifier.clickable(onClick = actions.onRest),
                 )
             }
@@ -751,7 +751,11 @@ private fun DoneRow(
                     onDelete()
                 }) { Text(stringResource(R.string.delete_set)) }
             },
-            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancelar)) } },
+            dismissButton = {
+                MalhouTextButton(
+                    onClick = { confirm = false },
+                ) { Text(stringResource(R.string.cancelar)) }
+            },
         )
     }
     val green = MaterialTheme.colorScheme.primaryContainer
@@ -953,7 +957,7 @@ fun SetLine(
             Text(
                 kindLabel(set.kind),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.inversePrimary,
                 maxLines = 1,
             )
         }
@@ -1042,21 +1046,21 @@ private fun RestBar(
             )
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { onAdjust(-SetPlanning.REST_STEP_SECONDS) }, Modifier.weight(1f)) {
+            MalhouTextButton(onClick = { onAdjust(-SetPlanning.REST_STEP_SECONDS) }, Modifier.weight(1f)) {
                 Text(
                     stringResource(R.string.rest_minus),
                     maxLines = 1,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
-            TextButton(onClick = { onAdjust(SetPlanning.REST_STEP_SECONDS) }, Modifier.weight(1f)) {
+            MalhouTextButton(onClick = { onAdjust(SetPlanning.REST_STEP_SECONDS) }, Modifier.weight(1f)) {
                 Text(
                     stringResource(R.string.rest_plus),
                     maxLines = 1,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
-            TextButton(onClick = onSkip, Modifier.weight(1f)) {
+            MalhouTextButton(onClick = onSkip, Modifier.weight(1f)) {
                 Text(
                     stringResource(R.string.rest_skip),
                     maxLines = 1,
@@ -1083,7 +1087,9 @@ internal fun RestDialog(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(exerciseName, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedButton(onClick = { value = SetPlanning.clampRest(value - SetPlanning.REST_STEP_SECONDS) }) {
+                    MalhouOutlinedButton(
+                        onClick = { value = SetPlanning.clampRest(value - SetPlanning.REST_STEP_SECONDS) },
+                    ) {
                         Text("−15")
                     }
                     Text(
@@ -1092,7 +1098,9 @@ internal fun RestDialog(
                         modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     )
-                    OutlinedButton(onClick = { value = SetPlanning.clampRest(value + SetPlanning.REST_STEP_SECONDS) }) {
+                    MalhouOutlinedButton(
+                        onClick = { value = SetPlanning.clampRest(value + SetPlanning.REST_STEP_SECONDS) },
+                    ) {
                         Text("+15")
                     }
                 }
@@ -1108,7 +1116,7 @@ internal fun RestDialog(
             }
         },
         confirmButton = { Button(onClick = { onSave(value) }) { Text(stringResource(R.string.confirmar)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancelar)) } },
+        dismissButton = { MalhouTextButton(onClick = onDismiss) { Text(stringResource(R.string.cancelar)) } },
     )
 }
 

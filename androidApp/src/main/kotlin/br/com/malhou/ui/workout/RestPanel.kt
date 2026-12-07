@@ -32,7 +32,6 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -45,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.com.malhou.R
+import br.com.malhou.ui.components.MalhouOutlinedButton
 import br.com.malhou.ui.components.PrimaryButtonHeight
 import br.com.malhou.ui.theme.MalhouText
 import br.com.malhou.workout.SetPlanning
@@ -92,7 +92,7 @@ fun RestPanel(
                 Text(
                     stringResource(R.string.set_saved).uppercase(),
                     style = MalhouText.Eyebrow,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.inversePrimary,
                 )
                 Text(
                     savedLine,
@@ -127,10 +127,16 @@ fun RestPanel(
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedButton(onClick = { onAdjust(-SetPlanning.REST_STEP_SECONDS) }, modifier = Modifier.height(52.dp)) {
+            MalhouOutlinedButton(
+                onClick = { onAdjust(-SetPlanning.REST_STEP_SECONDS) },
+                modifier = Modifier.height(52.dp),
+            ) {
                 Text(stringResource(R.string.rest_minus), maxLines = 1)
             }
-            OutlinedButton(onClick = { onAdjust(SetPlanning.REST_STEP_SECONDS) }, modifier = Modifier.height(52.dp)) {
+            MalhouOutlinedButton(
+                onClick = { onAdjust(SetPlanning.REST_STEP_SECONDS) },
+                modifier = Modifier.height(52.dp),
+            ) {
                 Text(stringResource(R.string.rest_plus), maxLines = 1)
             }
             Button(
@@ -172,7 +178,7 @@ fun RestPanel(
             }
         }
         MusicControls()
-        OutlinedButton(onClick = onMinimize, modifier = Modifier.fillMaxWidth().height(PrimaryButtonHeight)) {
+        MalhouOutlinedButton(onClick = onMinimize, modifier = Modifier.fillMaxWidth().height(PrimaryButtonHeight)) {
             Text(stringResource(R.string.see_whole_workout), maxLines = 1)
         }
     }

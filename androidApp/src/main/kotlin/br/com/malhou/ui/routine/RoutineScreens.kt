@@ -35,12 +35,10 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,6 +55,8 @@ import br.com.malhou.R
 import br.com.malhou.routine.RoutineExercise
 import br.com.malhou.routine.RoutineRotation
 import br.com.malhou.ui.LoadParse
+import br.com.malhou.ui.components.MalhouOutlinedButton
+import br.com.malhou.ui.components.MalhouTextButton
 import br.com.malhou.ui.components.MalhouTopBar
 import br.com.malhou.ui.components.PrimaryButtonHeight
 import br.com.malhou.ui.formatKg
@@ -178,11 +178,11 @@ private fun RoutineRow(
                         Text(
                             stringResource(R.string.today_badge).uppercase(),
                             style = MalhouText.Eyebrow,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.inversePrimary,
                         )
                     }
                 }
-                TextButton(
+                MalhouTextButton(
                     onClick = { actions.onTrain(routine.id) },
                     enabled = routine.exerciseCount > 0,
                     contentPadding = PaddingValues(horizontal = 0.dp),
@@ -252,7 +252,11 @@ fun RoutineEditScreen(
                     actions.onDelete()
                 }) { Text(stringResource(R.string.routine_delete)) }
             },
-            dismissButton = { TextButton(onClick = { deleting = false }) { Text(stringResource(R.string.cancelar)) } },
+            dismissButton = {
+                MalhouTextButton(
+                    onClick = { deleting = false },
+                ) { Text(stringResource(R.string.cancelar)) }
+            },
         )
     }
     restFor?.let { item ->
@@ -301,7 +305,7 @@ fun RoutineEditScreen(
                     Modifier.navigationBarsPadding().fillMaxWidth().padding(16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    OutlinedButton(
+                    MalhouOutlinedButton(
                         onClick = actions.onAdd,
                         modifier = Modifier.weight(1f).height(PrimaryButtonHeight),
                     ) {
@@ -507,7 +511,7 @@ fun NameDialog(
         confirmButton = {
             Button(onClick = { onSave(text) }, enabled = text.isNotBlank()) { Text(stringResource(R.string.salvar)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancelar)) } },
+        dismissButton = { MalhouTextButton(onClick = onDismiss) { Text(stringResource(R.string.cancelar)) } },
     )
 }
 
@@ -531,7 +535,7 @@ fun GymDialog(
         onSave = onSave,
         help = stringResource(R.string.gym_name_help),
         extra = {
-            OutlinedButton(onClick = onMachines, modifier = Modifier.fillMaxWidth()) {
+            MalhouOutlinedButton(onClick = onMachines, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.gym_check_machines))
             }
         },

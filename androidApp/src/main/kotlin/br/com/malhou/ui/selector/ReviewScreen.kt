@@ -17,7 +17,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import br.com.malhou.R
 import br.com.malhou.domain.Machine
+import br.com.malhou.ui.components.MalhouTextButton
 import br.com.malhou.ui.components.MalhouTopBar
 
 private val groupOrder =
@@ -74,7 +74,7 @@ fun ReviewScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (pending > 0) {
-                    TextButton(onClick = { askRest = true }, modifier = Modifier.fillMaxWidth()) {
+                    MalhouTextButton(onClick = { askRest = true }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.marcar_restante))
                     }
                 }
@@ -137,13 +137,13 @@ fun ReviewScreen(
             title = { Text(stringResource(R.string.confirm_rest_title)) },
             text = { Text(stringResource(R.string.confirm_rest_body)) },
             confirmButton = {
-                TextButton(onClick = {
+                MalhouTextButton(onClick = {
                     askRest = false
                     onConfirm(true)
                 }) { Text(stringResource(R.string.confirmar)) }
             },
             dismissButton = {
-                TextButton(onClick = { askRest = false }) { Text(stringResource(R.string.cancelar)) }
+                MalhouTextButton(onClick = { askRest = false }) { Text(stringResource(R.string.cancelar)) }
             },
         )
     }

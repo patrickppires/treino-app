@@ -11,10 +11,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -26,6 +24,8 @@ import br.com.malhou.domain.Goal
 import br.com.malhou.domain.TrainingLevel
 import br.com.malhou.domain.TrainingProfile
 import br.com.malhou.ui.components.MalhouBottomBar
+import br.com.malhou.ui.components.MalhouOutlinedButton
+import br.com.malhou.ui.components.MalhouTextButton
 import br.com.malhou.ui.components.MalhouTopBar
 import br.com.malhou.ui.formatIsoDate
 import br.com.malhou.ui.home.label
@@ -81,7 +81,7 @@ fun ProfileScreen(
                     }
                 }
             }
-            TextButton(onClick = onLicenses) { Text(stringResource(R.string.licenses_open)) }
+            MalhouTextButton(onClick = onLicenses) { Text(stringResource(R.string.licenses_open)) }
         }
     }
 }
@@ -121,6 +121,6 @@ private fun ChoiceButton(
     if (selected) {
         Button(onClick = onClick) { Text(label) }
     } else {
-        OutlinedButton(onClick = onClick) { Text(label) }
+        MalhouOutlinedButton(onClick = onClick) { Text(label) }
     }
 }

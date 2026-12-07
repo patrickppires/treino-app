@@ -106,7 +106,9 @@ class MalhouRepository(
     /** Ficha de hoje: a que vem depois da última concluída. */
     fun observeTodayRoutine(): Flow<RoutineSummary?> =
         combine(routineDao.observeSummaries(), workoutDao.observeLastFinishedRoutine()) { list, last ->
-            val next = RoutineRotation.next(list.map { Routine(it.id, it.name, it.position) }, last)
+            // Ficha ainda sem exercícios não entra no rodízio.
+            val ready = list.filter { it.exerciseCount > 0 }
+            val next = RoutineRotation.next(ready.map { Routine(it.id, it.name, it.position) }, last)
             list.firstOrNull { it.id == next?.id }
         }
 

@@ -11,4 +11,5 @@
 - Prints das telas (Robolectric + Roborazzi, com barra de status e de gestos simuladas, fonte 1.0 e 1.3):
   `./gradlew :androidApp:testDebugUnitTest -Pshots --tests '*GalleryShotsTest*'` → `androidApp/build/shots/`.
   As telas vêm da `GalleryActivity` (debug); exemplo de treino em `GallerySamples`.
+- Fluxo real (banco + navegação de verdade, sem dados de exemplo): `--tests '*RealFlowShotsTest*'` → `androidApp/build/shots/real/`.
 - O workflow `Screenshots` do CI (emulador real) é só manual.

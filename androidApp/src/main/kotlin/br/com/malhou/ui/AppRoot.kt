@@ -69,7 +69,9 @@ import br.com.malhou.ui.workout.HistoryScreen
 import br.com.malhou.ui.workout.PickerRow
 import br.com.malhou.ui.workout.PickerScreen
 import br.com.malhou.workout.SetCheck
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun AppRoot(repo: MalhouRepository) {
@@ -289,7 +291,7 @@ fun AppRoot(repo: MalhouRepository) {
                 onPick = { id ->
                     scope.launch {
                         repo.addRoutineExercises(routineId, listOf(id))
-                        nav.popBackStack()
+                        onMain { nav.popBackStack() }
                     }
                 },
                 onBack = { nav.popBackStack() },
@@ -429,13 +431,15 @@ private fun HomeRoute(
                 onStartRoutine = { id ->
                     scope.launch {
                         val workoutId = repo.startRoutine(id)
-                        onOpen(workoutId, repo.exerciseCount(workoutId) == 0)
+                        val empty = repo.exerciseCount(workoutId) == 0
+                        onMain { onOpen(workoutId, empty) }
                     }
                 },
                 onFreeWorkout = {
                     scope.launch {
                         val id = repo.startOrResumeWorkout()
-                        onOpen(id, repo.exerciseCount(id) == 0)
+                        val empty = repo.exerciseCount(id) == 0
+                        onMain { onOpen(id, empty) }
                     }
                 },
                 onContinue = { onOpen(it, false) },
@@ -475,9 +479,19 @@ private fun RoutinesRoute(
         actions =
             RoutinesActions(
                 onOpen = onOpen,
-                onTrain = { id -> scope.launch { onStarted(repo.startRoutine(id)) } },
+                onTrain = { id ->
+                    scope.launch {
+                        val workoutId = repo.startRoutine(id)
+                        onMain { onStarted(workoutId) }
+                    }
+                },
                 onMove = { id, delta -> scope.launch { repo.moveRoutine(id, delta) } },
-                onCreate = { name -> scope.launch { onOpen(repo.createRoutine(name)) } },
+                onCreate = { name ->
+                    scope.launch {
+                        val id = repo.createRoutine(name)
+                        onMain { onOpen(id) }
+                    }
+                },
                 onBack = onBack,
             ),
     )
@@ -511,10 +525,15 @@ private fun RoutineEditRoute(
                 onDelete = {
                     scope.launch {
                         repo.deleteRoutine(routineId)
-                        onBack()
+                        onMain(onBack)
                     }
                 },
-                onTrain = { scope.launch { onStarted(repo.startRoutine(routineId)) } },
+                onTrain = {
+                    scope.launch {
+                        val workoutId = repo.startRoutine(routineId)
+                        onMain { onStarted(workoutId) }
+                    }
+                },
                 onBack = onBack,
             ),
     )
@@ -625,7 +644,7 @@ private fun ActiveRoute(
                 onFinish = {
                     scope.launch {
                         repo.finish(workoutId)
-                        onFinished()
+                        onMain(onFinished)
                     }
                 },
                 onAcknowledgeSafety = { scope.launch { repo.acknowledgeFirstLogWarning() } },
@@ -711,6 +730,9 @@ private fun String.toWorkoutStatus(): WorkoutStatus =
         "stopped_symptoms" -> WorkoutStatus.STOPPED_SYMPTOMS
         else -> WorkoutStatus.ACTIVE
     }
+
+/** Room can resume on its own thread; navigation must run on the main thread. */
+private suspend fun onMain(block: () -> Unit) = withContext(Dispatchers.Main.immediate) { block() }
 
 inline fun <reified T : ViewModel> vmFactory(crossinline create: () -> T): ViewModelProvider.Factory =
     object : ViewModelProvider.Factory {

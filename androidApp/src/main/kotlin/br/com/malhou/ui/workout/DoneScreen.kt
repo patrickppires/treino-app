@@ -24,7 +24,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import br.com.malhou.R
+import br.com.malhou.ui.components.MalhouOutlinedButton
 import br.com.malhou.ui.components.PrimaryButtonHeight
 import br.com.malhou.ui.components.ZebraStripe
 import java.io.File
@@ -91,7 +91,7 @@ fun DoneScreen(
                 Text(
                     done.nextLabel,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.inversePrimary,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -109,7 +109,7 @@ fun DoneScreen(
             Modifier.fillMaxWidth().padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            OutlinedButton(onClick = onHome, modifier = Modifier.weight(1f).height(PrimaryButtonHeight)) {
+            MalhouOutlinedButton(onClick = onHome, modifier = Modifier.weight(1f).height(PrimaryButtonHeight)) {
                 Text(stringResource(R.string.done_home), maxLines = 1)
             }
             Button(

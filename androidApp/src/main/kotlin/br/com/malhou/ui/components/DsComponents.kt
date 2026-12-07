@@ -29,7 +29,6 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -485,13 +484,13 @@ fun RestTimer(
             modifier = Modifier.semantics { contentDescription = "Descanso, faltam $mm minutos e $ss segundos" },
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(
+            MalhouTextButton(
                 onClick = { onAdjust(-15) },
             ) { Text("−15 s", color = MaterialTheme.colorScheme.onPrimaryContainer) }
-            TextButton(
+            MalhouTextButton(
                 onClick = { onAdjust(15) },
             ) { Text("+15 s", color = MaterialTheme.colorScheme.onPrimaryContainer) }
-            TextButton(onClick = onSkip) { Text("Pular", color = MaterialTheme.colorScheme.onPrimaryContainer) }
+            MalhouTextButton(onClick = onSkip) { Text("Pular", color = MaterialTheme.colorScheme.onPrimaryContainer) }
         }
     }
 }

@@ -26,7 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +39,7 @@ import br.com.malhou.domain.TrainingLevel
 import br.com.malhou.domain.TrainingProfile
 import br.com.malhou.ui.components.AiTag
 import br.com.malhou.ui.components.LastRecordCard
+import br.com.malhou.ui.components.MalhouTextButton
 import br.com.malhou.ui.components.PlateCta
 import br.com.malhou.ui.components.ZebraStripe
 import br.com.malhou.ui.components.rubberFloor
@@ -170,11 +170,11 @@ fun HomeScreen(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(onClick = actions.onRoutines, modifier = Modifier.weight(1f)) {
+                MalhouTextButton(onClick = actions.onRoutines, modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.home_change_routine), maxLines = 2)
                 }
                 if (active == null) {
-                    TextButton(onClick = actions.onFreeWorkout, modifier = Modifier.weight(1f)) {
+                    MalhouTextButton(onClick = actions.onFreeWorkout, modifier = Modifier.weight(1f)) {
                         Text(stringResource(R.string.home_free_workout), maxLines = 2)
                     }
                 }
@@ -258,7 +258,7 @@ private fun SequenceItem(
             Text(
                 stringResource(R.string.today_badge).uppercase(),
                 style = MalhouText.Eyebrow,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.inversePrimary,
             )
         }
     }
