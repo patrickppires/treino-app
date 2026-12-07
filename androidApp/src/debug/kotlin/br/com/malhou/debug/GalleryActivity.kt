@@ -79,9 +79,7 @@ class GalleryActivity : ComponentActivity() {
                     "parq" ->
                         ParqFormScreen(
                             answers = listOf(null, null, null, null, null, null, null),
-                            showSamu = false,
                             onAnswer = { _, _ -> },
-                            onDismissSamu = {},
                             onContinue = {},
                             onBack = {},
                         )

@@ -189,13 +189,10 @@ fun AppRoot(repo: MalhouRepository) {
         }
         composable(Routes.Parq) {
             val answers by screeningVm.parq.collectAsState()
-            val showSamu by screeningVm.samuPrompt.collectAsState()
             LaunchedEffect(Unit) { screeningVm.prepare() }
             ParqFormScreen(
                 answers = answers,
-                showSamu = showSamu,
                 onAnswer = screeningVm::setParq,
-                onDismissSamu = screeningVm::dismissSamuPrompt,
                 onContinue = { nav.navigate(Routes.Extras) },
                 onBack = { nav.popBackStack() },
             )

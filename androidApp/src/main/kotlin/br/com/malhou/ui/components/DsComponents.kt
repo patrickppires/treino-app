@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -380,48 +379,6 @@ fun MalhouBottomNav(
                 }
             }
         }
-    }
-}
-
-/* ============================================================
- * BOTÃO SINTOMA / SAMU 192
- * ÚNICO componente com forma de pílula e ícone de telefone. Vermelho próprio (samu).
- * Não compartilha bloco, linha ou cartão com amarelo. Alvo de 48dp.
- * Estados: normal=samu | pressionado=samu 85% + anel osso | desabilitado: não existe (sempre ativo) | foco=anel osso 2dp
- * ============================================================ */
-
-@Composable
-fun SamuButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    large: Boolean = false,
-) {
-    val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val container = if (pressed) MaterialTheme.malhou.samu.copy(alpha = 0.85f) else MaterialTheme.malhou.samu
-    Row(
-        modifier
-            .defaultMinSize(minHeight = if (large) 56.dp else 48.dp)
-            .clip(MalhouShape.Samu)
-            .background(container)
-            .focusRing(source, MalhouShape.Samu)
-            .clickable(interactionSource = source, indication = null, role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = "Ligar para o SAMU, telefone 192" }
-            .padding(horizontal = if (large) 24.dp else 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-    ) {
-        Icon(
-            Icons.Filled.Call,
-            contentDescription = null,
-            tint = MaterialTheme.malhou.onSamu,
-            modifier = Modifier.size(if (large) 24.dp else 18.dp),
-        )
-        Text(
-            if (large) "Ligar 192" else "SAMU 192",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.malhou.onSamu,
-        )
     }
 }
 

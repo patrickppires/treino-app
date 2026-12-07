@@ -13,7 +13,6 @@ class ScreeningViewModel(private val repo: MalhouRepository) : ViewModel() {
     val name = MutableStateFlow("")
     val checked = MutableStateFlow(false)
     val nameError = MutableStateFlow(false)
-    val samuPrompt = MutableStateFlow(false)
 
     suspend fun prepare() {
         val gate = repo.snapshot()
@@ -29,11 +28,6 @@ class ScreeningViewModel(private val repo: MalhouRepository) : ViewModel() {
         val updated = parq.value.toMutableList()
         updated[index] = yes
         parq.value = updated
-        if (yes && index in 1..3) samuPrompt.value = true
-    }
-
-    fun dismissSamuPrompt() {
-        samuPrompt.value = false
     }
 
     fun setExtra(

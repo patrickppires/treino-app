@@ -1,7 +1,5 @@
 package br.com.malhou.ui.screening
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,12 +12,10 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -30,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -41,7 +36,6 @@ import br.com.malhou.screening.ScreeningPolicy
 import br.com.malhou.ui.birthInputToIso
 import br.com.malhou.ui.components.MalhouTopBar
 import br.com.malhou.ui.components.PrimaryButtonHeight
-import br.com.malhou.ui.components.SamuButton
 import br.com.malhou.ui.home.label
 import br.com.malhou.ui.isoToBirthInput
 import br.com.malhou.ui.maskBirthInput
@@ -164,32 +158,11 @@ fun AiPrefsScreen(
 @Composable
 fun ParqFormScreen(
     answers: List<Boolean?>,
-    showSamu: Boolean,
     onAnswer: (Int, Boolean) -> Unit,
-    onDismissSamu: () -> Unit,
     onContinue: () -> Unit,
     onBack: () -> Unit,
 ) {
-    val context = LocalContext.current
     val complete = answers.none { it == null }
-    if (showSamu) {
-        AlertDialog(
-            onDismissRequest = onDismissSamu,
-            title = { Text(stringResource(R.string.samu_title)) },
-            text = { Text(stringResource(R.string.parq_samu_body)) },
-            confirmButton = {
-                SamuButton(
-                    onClick = {
-                        context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:192")))
-                    },
-                    large = true,
-                )
-            },
-            dismissButton = {
-                OutlinedButton(onClick = onDismissSamu) { Text(stringResource(R.string.parq_samu_continue)) }
-            },
-        )
-    }
     QuestionList(
         title = ScreeningPolicy.PARQ_TITLE,
         intro = ScreeningPolicy.PARQ_PREAMBLE,

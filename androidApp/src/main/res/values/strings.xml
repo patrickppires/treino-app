@@ -49,8 +49,6 @@
     <string name="frequency_value">%1$d vezes</string>
 
     <string name="parq_pending">Responda as 7 perguntas</string>
-    <string name="parq_samu_body">Essa resposta pede atenção agora. Se há dor no peito, tontura ou mal-estar, pare e ligue para o SAMU 192. Você pode continuar o questionário depois.</string>
-    <string name="parq_samu_continue">Continuar o questionário</string>
     <string name="extras_title">Perguntas adicionais</string>
     <string name="extras_body">Estas três perguntas vêm depois do questionário da lei. Nenhuma resposta vem marcada.</string>
     <string name="sim">Sim</string>
@@ -162,7 +160,6 @@
     <string name="status_finished">Concluído</string>
     <string name="status_stopped">Interrompido</string>
 
-    <string name="samu_title">Pare e peça ajuda</string>
     <string name="samu_call">Ligar 192</string>
 
     <string name="suggestion_title">Sugestão de treino</string>
