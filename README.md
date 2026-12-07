@@ -12,3 +12,5 @@ The application id is `br.com.malhou`, set only in `app-application-id` in `grad
 The bundled content set is `shared/src/commonMain/resources/content_sets/0.1.0.json`. `signature_status` is `placeholder` and every exercise is `rt_review_status = pending` until a licensed trainer signs it. `ContentValidator` is the schema check; `content_set.schema.json` documents the same contract.
 
 There is no backend, account, billing, analytics, or model call in this tree.
+
+Contexto do produto e roadmap (assinatura com IA, inventário de máquinas por academia, mockups): `docs/PRODUCT.md`.

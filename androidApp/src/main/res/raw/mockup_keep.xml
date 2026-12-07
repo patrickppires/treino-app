@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mockups are looked up by name in MachineArt, so R8 cannot see them as used. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/machine_*,@drawable/exercise_*" />

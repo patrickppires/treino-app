@@ -43,7 +43,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import br.com.malhou.R
 import br.com.malhou.domain.Machine
-import br.com.malhou.ui.components.MachineGlyph
+import br.com.malhou.ui.components.MachineArt
 import kotlinx.coroutines.launch
 
 @Composable
@@ -179,8 +179,10 @@ private fun SwipeCard(
     ) {
         Box(Modifier.padding(24.dp)) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                MachineGlyph(
+                MachineArt(
+                    machineId = machine.id,
                     group = machine.grupoSeletor,
+                    contentDescription = machine.nome,
                     modifier = Modifier.size(180.dp),
                 )
                 Spacer(Modifier.height(12.dp))
