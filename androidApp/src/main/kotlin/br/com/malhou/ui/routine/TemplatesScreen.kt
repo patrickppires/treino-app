@@ -184,7 +184,8 @@ fun TemplatesScreen(
                                         formatRest(item.restSeconds)
                                     },
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = if (inBiset) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color =
+                                        MaterialTheme.colorScheme.run { if (inBiset) tertiary else onSurfaceVariant },
                                 )
                             }
                         }

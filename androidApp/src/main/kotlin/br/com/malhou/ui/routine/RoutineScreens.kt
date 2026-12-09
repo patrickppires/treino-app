@@ -190,10 +190,12 @@ private fun StartOption(
     Card(
         onClick = onClick,
         colors =
-            CardDefaults.cardColors(
-                containerColor = if (primary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer,
-                contentColor = if (primary) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-            ),
+            MaterialTheme.colorScheme.let { c ->
+                CardDefaults.cardColors(
+                    containerColor = if (primary) c.primary else c.surfaceContainer,
+                    contentColor = if (primary) c.onPrimary else c.onSurface,
+                )
+            },
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

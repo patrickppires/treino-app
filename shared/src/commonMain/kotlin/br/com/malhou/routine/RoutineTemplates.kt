@@ -278,7 +278,17 @@ object RoutineTemplates {
                             Slot.ABDUCTOR,
                             Slot.CORE,
                         ),
-                        day("Corpo todo · ênfase glúteo", Slot.SQUAT, Slot.HINGE, Slot.GLUTE_KICK, Slot.ROW, Slot.SHOULDER_PRESS, Slot.LEG_EXT, Slot.CORE_2, variant = 1),
+                        day(
+                            "Corpo todo · ênfase glúteo",
+                            Slot.SQUAT,
+                            Slot.HINGE,
+                            Slot.GLUTE_KICK,
+                            Slot.ROW,
+                            Slot.SHOULDER_PRESS,
+                            Slot.LEG_EXT,
+                            Slot.CORE_2,
+                            variant = 1,
+                        ),
                     )
                 } else {
                     listOf(
@@ -292,7 +302,17 @@ object RoutineTemplates {
                             Slot.BICEPS,
                             Slot.TRICEPS,
                         ),
-                        day("Corpo todo B", Slot.SQUAT, Slot.ROW, Slot.CHEST_INCLINE, Slot.HINGE, Slot.LATERAL, Slot.CALF, Slot.CORE, variant = 1),
+                        day(
+                            "Corpo todo B",
+                            Slot.SQUAT,
+                            Slot.ROW,
+                            Slot.CHEST_INCLINE,
+                            Slot.HINGE,
+                            Slot.LATERAL,
+                            Slot.CALF,
+                            Slot.CORE,
+                            variant = 1,
+                        ),
                     )
                 }
             3 ->
@@ -373,7 +393,17 @@ object RoutineTemplates {
                                 Slot.TRICEPS,
                                 Slot.TRICEPS_2,
                             ),
-                            day("Costas e bíceps", Slot.PULLDOWN, Slot.ROW, Slot.PULLDOWN, Slot.REAR_DELT, Slot.BICEPS, Slot.BICEPS_2, Slot.CORE, variant = 1),
+                            day(
+                                "Costas e bíceps",
+                                Slot.PULLDOWN,
+                                Slot.ROW,
+                                Slot.PULLDOWN,
+                                Slot.REAR_DELT,
+                                Slot.BICEPS,
+                                Slot.BICEPS_2,
+                                Slot.CORE,
+                                variant = 1,
+                            ),
                             day(
                                 "Pernas",
                                 Slot.SQUAT,
@@ -439,7 +469,17 @@ object RoutineTemplates {
                             Slot.CALF,
                             Slot.CORE,
                         ),
-                        day("Superior B", Slot.CHEST_INCLINE, Slot.PULLDOWN, Slot.CHEST_FLY, Slot.ROW, Slot.LATERAL, Slot.BICEPS_2, Slot.TRICEPS_2, variant = 1),
+                        day(
+                            "Superior B",
+                            Slot.CHEST_INCLINE,
+                            Slot.PULLDOWN,
+                            Slot.CHEST_FLY,
+                            Slot.ROW,
+                            Slot.LATERAL,
+                            Slot.BICEPS_2,
+                            Slot.TRICEPS_2,
+                            variant = 1,
+                        ),
                         day(
                             "Inferior B",
                             Slot.HINGE,
