@@ -16,6 +16,7 @@ import br.com.malhou.routine.PreviousSet
 import br.com.malhou.routine.Routine
 import br.com.malhou.routine.RoutineExercise
 import br.com.malhou.routine.RoutineRotation
+import br.com.malhou.routine.WorkoutTemplate
 import br.com.malhou.screening.ScreeningPolicy
 import br.com.malhou.workout.SetCheck
 import br.com.malhou.workout.SetPlanning
@@ -137,6 +138,40 @@ class MalhouRepository(
     }
 
     suspend fun deleteRoutine(id: String) = routineDao.delete(id)
+
+    /** Cria as fichas de um modelo pronto (trocando as atuais ou somando no fim da lista). */
+    suspend fun applyTemplate(
+        template: WorkoutTemplate,
+        replace: Boolean,
+    ) = db.withTransaction {
+        if (replace) routineDao.all().forEach { routineDao.delete(it.id) }
+        var position = (routineDao.all().maxOfOrNull { it.position } ?: -1) + 1
+        template.routines.forEach { routine ->
+            val id = ids()
+            routineDao.upsert(RoutineEntity(id, routine.name.take(MAX_NAME), position++))
+            var group: String? = null
+            var order = 0
+            routine.items.forEach { item ->
+                val exercise = catalog.exercisesById[item.exerciseId] ?: return@forEach
+                order += 1
+                val own = if (item.linkWithNext) group ?: item.exerciseId else group
+                routineDao.upsertExercise(
+                    RoutineExerciseEntity(
+                        routineId = id,
+                        exerciseId = item.exerciseId,
+                        exerciseName = exercise.nomePt,
+                        orderIndex = order,
+                        targetSets = item.sets,
+                        targetReps = item.reps,
+                        targetLoadKg = null,
+                        restSeconds = item.restSeconds,
+                        groupId = own,
+                    ),
+                )
+                group = if (item.linkWithNext) own else null
+            }
+        }
+    }
 
     suspend fun moveRoutine(
         id: String,

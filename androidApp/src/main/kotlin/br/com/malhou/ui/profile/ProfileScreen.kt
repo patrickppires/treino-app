@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -44,15 +45,24 @@ fun ProfileScreen(
     onBack: () -> Unit,
     onTab: ((String) -> Unit)? = null,
     onLicenses: () -> Unit = {},
+    onMachines: () -> Unit = {},
 ) {
     Scaffold(
         topBar = { MalhouTopBar(stringResource(R.string.profile_title), onBack = onBack) },
         bottomBar = { if (onTab != null) MalhouBottomBar("profile", onTab) },
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).padding(20.dp),
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            MalhouOutlinedButton(onClick = onMachines, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.profile_gym_machines))
+            }
+            Text(
+                stringResource(R.string.profile_gym_machines_sub),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Text(stringResource(R.string.profile_birth), style = MaterialTheme.typography.labelLarge)
             Text(birthDateIso?.let(::formatIsoDate) ?: "—", style = MaterialTheme.typography.titleMedium)
             if (profile != null) {

@@ -45,6 +45,7 @@ import br.com.malhou.ui.routine.RoutineEditActions
 import br.com.malhou.ui.routine.RoutineEditScreen
 import br.com.malhou.ui.routine.RoutinesActions
 import br.com.malhou.ui.routine.RoutinesScreen
+import br.com.malhou.ui.routine.TemplatesScreen
 import br.com.malhou.ui.routine.lettersFor
 import br.com.malhou.ui.screening.AiPrefsScreen
 import br.com.malhou.ui.screening.BirthDateScreen
@@ -266,6 +267,32 @@ fun AppRoot(repo: MalhouRepository) {
                 repo = repo,
                 onOpen = { nav.navigate(Routes.routineEdit(it)) },
                 onStarted = { nav.navigate(Routes.active(it)) { popUpTo(Routes.Home) } },
+                onTemplates = { nav.navigate(Routes.Templates) },
+                onBack = { nav.popBackStack() },
+                onTab = { tab ->
+                    when (tab) {
+                        "home" -> nav.popBackStack(Routes.Home, inclusive = false)
+                        "routines" -> nav.navigate(Routes.Routines) { popUpTo(Routes.Home) }
+                        "history" -> nav.navigate(Routes.History) { popUpTo(Routes.Home) }
+                        "profile" -> nav.navigate(Routes.Profile) { popUpTo(Routes.Home) }
+                    }
+                },
+            )
+        }
+        composable(Routes.Templates) {
+            val current by repo.observeGate().collectAsState(initial = gate)
+            val routines by repo.observeRoutines().collectAsState(initial = emptyList())
+            TemplatesScreen(
+                initialLevel = current?.level ?: br.com.malhou.domain.TrainingLevel.INICIANTE,
+                initialDays = current?.frequencyPerWeek ?: 3,
+                hasRoutines = routines.isNotEmpty(),
+                exerciseNames = repo.catalog.exercisesById.mapValues { it.value.nomePt },
+                onApply = { template, replace ->
+                    scope.launch {
+                        repo.applyTemplate(template, replace)
+                        onMain { nav.popBackStack() }
+                    }
+                },
                 onBack = { nav.popBackStack() },
             )
         }
@@ -316,11 +343,12 @@ fun AppRoot(repo: MalhouRepository) {
                 onLevel = { scope.launch { repo.updateGoalLevel(state.goal, it) } },
                 onBack = { nav.popBackStack() },
                 onLicenses = { nav.navigate(Routes.Licenses) },
+                onMachines = { nav.navigate(Routes.selector(Routes.PURPOSE_EDIT)) },
                 onTab = { tab ->
                     when (tab) {
                         "home" -> nav.popBackStack(Routes.Home, inclusive = false)
+                        "routines" -> nav.navigate(Routes.Routines) { popUpTo(Routes.Home) }
                         "history" -> nav.navigate(Routes.History) { popUpTo(Routes.Home) }
-                        "machines" -> nav.navigate(Routes.selector(Routes.PURPOSE_EDIT))
                         "profile" -> nav.navigate(Routes.Profile) { popUpTo(Routes.Home) }
                     }
                 },
@@ -362,8 +390,8 @@ fun AppRoot(repo: MalhouRepository) {
                 onTab = { tab ->
                     when (tab) {
                         "home" -> nav.popBackStack(Routes.Home, inclusive = false)
+                        "routines" -> nav.navigate(Routes.Routines) { popUpTo(Routes.Home) }
                         "history" -> nav.navigate(Routes.History) { popUpTo(Routes.Home) }
-                        "machines" -> nav.navigate(Routes.selector(Routes.PURPOSE_EDIT))
                         "profile" -> nav.navigate(Routes.Profile) { popUpTo(Routes.Home) }
                     }
                 },
@@ -484,7 +512,9 @@ private fun RoutinesRoute(
     repo: MalhouRepository,
     onOpen: (String) -> Unit,
     onStarted: (String) -> Unit,
+    onTemplates: () -> Unit,
     onBack: () -> Unit,
+    onTab: (String) -> Unit,
 ) {
     val routines by repo.observeRoutines().collectAsState(initial = emptyList())
     val today by repo.observeTodayRoutine().collectAsState(initial = null)
@@ -509,7 +539,9 @@ private fun RoutinesRoute(
                         onMain { onOpen(id) }
                     }
                 },
+                onTemplates = onTemplates,
                 onBack = onBack,
+                onTab = onTab,
             ),
     )
 }

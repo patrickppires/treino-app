@@ -35,9 +35,8 @@ import br.com.malhou.domain.TrainingLevel
 import br.com.malhou.domain.TrainingProfile
 import br.com.malhou.ui.components.AiTag
 import br.com.malhou.ui.components.LastRecordCard
-import br.com.malhou.ui.components.MalhouBottomNav
+import br.com.malhou.ui.components.MalhouBottomBar
 import br.com.malhou.ui.components.MalhouTextButton
-import br.com.malhou.ui.components.NavItem
 import br.com.malhou.ui.components.PlateCta
 import br.com.malhou.ui.components.ZebraStripe
 import br.com.malhou.ui.components.rubberFloor
@@ -88,13 +87,6 @@ fun HomeScreen(
     aiAllowed: Boolean,
     actions: HomeActions,
 ) {
-    val tabs =
-        listOf(
-            NavItem(stringResource(R.string.nav_train), "home"),
-            NavItem(stringResource(R.string.nav_history), "history"),
-            NavItem(stringResource(R.string.nav_machines), "machines"),
-            NavItem(stringResource(R.string.nav_profile), "profile"),
-        )
     Column(Modifier.fillMaxSize().rubberFloor().statusBarsPadding()) {
         ZebraStripe()
         Column(
@@ -194,13 +186,13 @@ fun HomeScreen(
                 Text(stringResource(R.string.age70_note), style = MaterialTheme.typography.bodyMedium)
             }
         }
-        MalhouBottomNav(items = tabs, selectedRoute = "home", onSelect = { item ->
-            when (item.route) {
+        MalhouBottomBar("home") { route ->
+            when (route) {
+                "routines" -> actions.onRoutines()
                 "history" -> actions.onHistory()
-                "machines" -> actions.onMachines()
                 "profile" -> actions.onProfile()
             }
-        })
+        }
     }
 }
 

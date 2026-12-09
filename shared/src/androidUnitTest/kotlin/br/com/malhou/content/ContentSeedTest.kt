@@ -28,6 +28,17 @@ class ContentSeedTest {
         assertTrue(content.equipmentAliases.any { it.id == "CHEST-CROSS-CABLE" && it.aliasOf == "ARM-PULLEY-CABLE" })
         assertTrue(content.notes.isNotBlank())
     }
+
+    @Test
+    fun templatesOnlyUseCatalogExercises() {
+        val content =
+            assertIs<ContentLoad.Ok>(
+                ContentLoader.load(readRepo("src/commonMain/resources/content_sets/0.1.0.json")),
+            ).content
+        val ids = content.exercises.map { it.id }.toSet()
+        val missing = br.com.malhou.routine.RoutineTemplates.exerciseIds() - ids
+        assertTrue(missing.isEmpty(), "fora do catálogo: $missing")
+    }
 }
 
 internal fun readRepo(relative: String): String {

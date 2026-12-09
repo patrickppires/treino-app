@@ -11,6 +11,7 @@ import br.com.malhou.domain.Goal
 import br.com.malhou.domain.TrainingLevel
 import br.com.malhou.domain.TrainingProfile
 import br.com.malhou.domain.WorkoutStatus
+import br.com.malhou.routine.TemplateAudience
 import br.com.malhou.rules.RulesEngine
 import br.com.malhou.rules.SuggestionRequest
 import br.com.malhou.ui.home.HomeActions
@@ -20,6 +21,7 @@ import br.com.malhou.ui.routine.RoutineEditActions
 import br.com.malhou.ui.routine.RoutineEditScreen
 import br.com.malhou.ui.routine.RoutinesActions
 import br.com.malhou.ui.routine.RoutinesScreen
+import br.com.malhou.ui.routine.TemplatesScreen
 import br.com.malhou.ui.screening.BirthDateScreen
 import br.com.malhou.ui.screening.BlockedScreen
 import br.com.malhou.ui.screening.ParqFormScreen
@@ -139,6 +141,16 @@ class GalleryActivity : ComponentActivity() {
                             routines = GallerySamples.routines,
                             todayId = "b",
                             actions = RoutinesActions(),
+                        )
+                    "templates" ->
+                        TemplatesScreen(
+                            initialLevel = TrainingLevel.INTERMEDIARIO,
+                            initialDays = 4,
+                            hasRoutines = true,
+                            exerciseNames = repo.catalog.exercisesById.mapValues { it.value.nomePt },
+                            onApply = { _, _ -> },
+                            onBack = {},
+                            initialAudience = TemplateAudience.FEMALE,
                         )
                     "routine_edit" ->
                         RoutineEditScreen(

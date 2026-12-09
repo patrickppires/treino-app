@@ -30,6 +30,7 @@ object Routes {
     const val RoutineEdit = "routine/{routineId}"
     const val RoutinePicker = "routine/{routineId}/add"
     const val Done = "done/{workoutId}"
+    const val Templates = "templates"
 
     fun routineEdit(id: String) = "routine/$id"
 

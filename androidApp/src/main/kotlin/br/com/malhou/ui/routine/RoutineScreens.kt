@@ -55,6 +55,7 @@ import br.com.malhou.R
 import br.com.malhou.routine.RoutineExercise
 import br.com.malhou.routine.RoutineRotation
 import br.com.malhou.ui.LoadParse
+import br.com.malhou.ui.components.MalhouBottomBar
 import br.com.malhou.ui.components.MalhouOutlinedButton
 import br.com.malhou.ui.components.MalhouTextButton
 import br.com.malhou.ui.components.MalhouTopBar
@@ -72,7 +73,9 @@ class RoutinesActions(
     val onTrain: (String) -> Unit = {},
     val onMove: (String, Int) -> Unit = { _, _ -> },
     val onCreate: (String) -> Unit = {},
+    val onTemplates: () -> Unit = {},
     val onBack: () -> Unit = {},
+    val onTab: ((String) -> Unit)? = null,
 )
 
 @Composable
@@ -96,21 +99,38 @@ fun RoutinesScreen(
         )
     }
     Scaffold(
-        topBar = { MalhouTopBar(stringResource(R.string.routines_title), onBack = actions.onBack) },
+        topBar = {
+            MalhouTopBar(
+                stringResource(R.string.routines_title),
+                onBack = if (actions.onTab == null) actions.onBack else null,
+            )
+        },
         bottomBar = {
-            Surface(tonalElevation = 3.dp) {
-                Button(
-                    onClick = { creating = true },
-                    modifier =
-                        Modifier
-                            .navigationBarsPadding()
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                            .height(PrimaryButtonHeight),
-                ) {
-                    Icon(Icons.Filled.Add, contentDescription = null)
-                    Text(stringResource(R.string.routine_new), Modifier.padding(start = 8.dp))
+            Column {
+                if (routines.isNotEmpty()) {
+                    Surface(tonalElevation = 3.dp) {
+                        Row(
+                            Modifier
+                                .then(if (actions.onTab == null) Modifier.navigationBarsPadding() else Modifier)
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            MalhouOutlinedButton(
+                                onClick = actions.onTemplates,
+                                modifier = Modifier.weight(1f).height(PrimaryButtonHeight),
+                            ) { Text(stringResource(R.string.templates_open), maxLines = 1) }
+                            Button(
+                                onClick = { creating = true },
+                                modifier = Modifier.weight(1f).height(PrimaryButtonHeight),
+                            ) {
+                                Icon(Icons.Filled.Add, contentDescription = null)
+                                Text(stringResource(R.string.routine_new), Modifier.padding(start = 6.dp), maxLines = 1)
+                            }
+                        }
+                    }
                 }
+                actions.onTab?.let { MalhouBottomBar("routines", it) }
             }
         },
     ) { padding ->
@@ -119,12 +139,33 @@ fun RoutinesScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            item {
-                Text(
-                    stringResource(if (routines.isEmpty()) R.string.routines_empty else R.string.routines_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            if (routines.isEmpty()) {
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(stringResource(R.string.routines_start_title), style = MaterialTheme.typography.titleLarge)
+                        StartOption(
+                            title = stringResource(R.string.routines_start_templates),
+                            subtitle = stringResource(R.string.routines_start_templates_sub),
+                            primary = true,
+                            onClick = actions.onTemplates,
+                        )
+                        StartOption(
+                            title = stringResource(R.string.routines_start_blank),
+                            subtitle = stringResource(R.string.routines_start_blank_sub),
+                            primary = false,
+                            onClick = { creating = true },
+                        )
+                    }
+                }
+            }
+            if (routines.isNotEmpty()) {
+                item {
+                    Text(
+                        stringResource(R.string.routines_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             itemsIndexed(routines, key = { _, r -> r.id }) { index, routine ->
                 RoutineRow(
@@ -135,6 +176,29 @@ fun RoutinesScreen(
                     actions = actions,
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun StartOption(
+    title: String,
+    subtitle: String,
+    primary: Boolean,
+    onClick: () -> Unit,
+) {
+    Card(
+        onClick = onClick,
+        colors =
+            CardDefaults.cardColors(
+                containerColor = if (primary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer,
+                contentColor = if (primary) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+            ),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, style = MaterialTheme.typography.titleLarge)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

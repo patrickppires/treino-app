@@ -13,7 +13,6 @@ import androidx.test.core.app.ApplicationProvider
 import br.com.malhou.MainActivity
 import br.com.malhou.MalhouApp
 import com.github.takahirom.roborazzi.captureRoboImage
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
@@ -54,31 +53,25 @@ class RealFlowShotsTest {
             waitText("MONTAR")
             shot("01_home_new")
             compose.onNodeWithText("MONTAR", substring = true).performClick()
-            waitText("Nova ficha")
+            waitText("Como quer começar")
             shot("02_routines_empty")
-            runBlocking {
-                val routineId = repo.createRoutine("Costas e bíceps")
-                repo.createRoutine("Pernas")
-                val ids = repo.catalog.availableExercises(emptySet()).take(3).map { it.id }
-                repo.addRoutineExercises(routineId, ids)
-                val items = repo.observeRoutineExercises(routineId).first()
-                repo.linkRoutineWithNext(routineId, items[0].exerciseId)
-            }
-            waitText("Costas e bíceps")
+            compose.onNodeWithText("Usar um modelo pronto").performClick()
+            waitText("Usar este modelo")
+            shot("03_templates")
+            compose.onNodeWithText("Usar este modelo").performClick()
+            waitText("Corpo todo A")
             shot("04_routines")
-            compose.onNodeWithText("Costas e bíceps").performClick()
+            compose.onNodeWithText("Corpo todo A").performClick()
             waitText("Treinar agora")
             shot("06_routine_filled")
             scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
             shadowOf(Looper.getMainLooper()).idle()
-            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-            waitText("COSTAS")
+            compose.onNodeWithText("TREINO").performClick()
+            waitText("SUA SEQUÊNCIA")
             shot("07_home_today")
-            compose.onNodeWithText("COSTAS E BÍCEPS").performClick()
+            compose.onNodeWithText("CORPO TODO A").performClick()
             waitText("SÉRIE")
             shot("08_workout")
-            compose.onAllNodesWithContentDescription("Marcar série 1").onFirst().performClick()
-            shot("08b_biset_after_a1")
             compose.onAllNodesWithContentDescription("Marcar série 1").onFirst().performClick()
             waitText("Pular")
             shot("09_rest")
@@ -90,6 +83,9 @@ class RealFlowShotsTest {
             compose.onNodeWithText("Voltar para o início").performClick()
             waitText("SUA SEQUÊNCIA")
             shot("12_home_after")
+            compose.onNodeWithText("PERFIL").performClick()
+            waitText("Academia e máquinas")
+            shot("13_profile")
         }
     }
 }

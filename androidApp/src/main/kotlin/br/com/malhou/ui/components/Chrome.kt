@@ -50,8 +50,8 @@ fun MalhouBottomBar(
     val items =
         listOf(
             NavItem(stringResource(R.string.nav_train), "home"),
-            NavItem(stringResource(R.string.nav_history), "history"),
-            NavItem(stringResource(R.string.nav_machines), "machines"),
+            NavItem(stringResource(R.string.nav_routines), "routines"),
+            NavItem(stringResource(R.string.nav_progress), "history"),
             NavItem(stringResource(R.string.nav_profile), "profile"),
         )
     MalhouBottomNav(items = items, selectedRoute = selected, onSelect = { onSelect(it.route) })
