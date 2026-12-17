@@ -108,6 +108,6 @@ jobs:
           packageName: ${{ steps.app.outputs.id }}
           releaseFiles: androidApp/build/outputs/bundle/release/app-release.aab
           tracks: ${{ inputs.track || 'internal' }}
-          status: completed
+          status: ${{ inputs.track == 'alpha' && 'draft' || 'completed' }}
           whatsNewDirectory: distribution/whatsnew
           mappingFile: androidApp/build/outputs/mapping/release/mapping.txt
