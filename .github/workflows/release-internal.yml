@@ -2,6 +2,12 @@ name: Release internal
 
 on:
   workflow_dispatch:
+    inputs:
+      track:
+        description: "Faixa da Play (internal = teste interno, alpha = teste fechado)"
+        type: choice
+        options: [internal, alpha]
+        default: internal
   push:
     tags:
       - "v*"
@@ -94,14 +100,14 @@ jobs:
           mkdir -p distribution/whatsnew
           git log -1 --pretty=%B | head -c 500 > distribution/whatsnew/whatsnew-pt-BR
 
-      - name: Publish to the Play internal track
+      - name: Publish to the Play track
         if: steps.play.outputs.available == 'true'
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: ${{ steps.app.outputs.id }}
           releaseFiles: androidApp/build/outputs/bundle/release/app-release.aab
-          tracks: internal
+          tracks: ${{ inputs.track || 'internal' }}
           status: completed
           whatsNewDirectory: distribution/whatsnew
           mappingFile: androidApp/build/outputs/mapping/release/mapping.txt
